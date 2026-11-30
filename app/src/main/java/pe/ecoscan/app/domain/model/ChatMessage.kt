@@ -15,4 +15,3 @@ data class ChatMessage(
     val createdAt: Long,
     val source: ReplySource = ReplySource.AI
 )
-//Cambios de la app
