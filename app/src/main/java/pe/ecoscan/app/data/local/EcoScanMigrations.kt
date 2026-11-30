@@ -73,3 +73,18 @@ val MIGRATION_4_5 = object : Migration(4, 5) {
         )
     }
 }
+
+// Versión 5 -> 6: agrega la tabla de la conversación con EcoBot (HU12).
+val MIGRATION_5_6 = object : Migration(5, 6) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `chat_messages` (" +
+                    "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                    "`userId` TEXT NOT NULL, " +
+                    "`role` TEXT NOT NULL, " +
+                    "`text` TEXT NOT NULL, " +
+                    "`createdAt` INTEGER NOT NULL, " +
+                    "`source` TEXT NOT NULL)"
+        )
+    }
+}
