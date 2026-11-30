@@ -1,0 +1,51 @@
+// Antes de publicar: compara este archivo con las reglas activas en
+// Firebase Console > Firestore Database > Reglas. No se publica
+// automáticamente (ver README.md, sección "Reglas de Firebase").
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // users/{uid}: perfil (ver UserProfileMapper.toFirestoreMap).
+    // Solo el propio usuario autenticado lee o escribe su perfil.
+    match /users/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+
+      // users/{uid}/waste_records/{recordId}: historial sincronizado
+      // (ver WasteRecordSyncerImpl). Mismo dueño que el perfil.
+      match /waste_records/{recordId} {
+        allow read, write: if request.auth != null && request.auth.uid == uid;
+      }
+
+      // users/{uid}/point_transactions/{transactionId}: movimientos de
+      // eco-puntos (ver EcoPointsRepositoryImpl). Mismo dueño.
+      match /point_transactions/{transactionId} {
+        allow read, write: if request.auth != null && request.auth.uid == uid;
+      }
+    }
+
+    // community_reports/{reportId}: reportes comunitarios de puntos de
+    // acopio (ver CommunityReportRepositoryImpl).
+    match /community_reports/{reportId} {
+      // Cualquier usuario autenticado puede ver los reportes de la comunidad.
+      allow read: if request.auth != null;
+
+      // Solo se crea un reporte a nombre del usuario autenticado.
+      allow create: if request.auth != null
+        && request.resource.data.userId == request.auth.uid;
+
+      // voteReport solo cambia los campos de votación: nadie puede editar
+      // el título, la descripción, la categoría ni la ubicación de un
+      // reporte ajeno.
+      allow update: if request.auth != null
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['confirmVotes', 'rejectVotes', 'isApproved', 'votedUserIds']);
+
+      allow delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
