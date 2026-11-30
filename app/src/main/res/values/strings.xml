@@ -5,6 +5,7 @@
     <string name="nav_label_map">Mapa</string>
     <string name="nav_label_history">Historial</string>
     <string name="nav_label_profile">Perfil</string>
+    <string name="nav_label_ecobot">EcoBot</string>
 
     <string name="content_description_back">Volver</string>
 
@@ -112,4 +113,26 @@
     <string name="map_close_details">Cerrar</string>
     <string name="map_settings_unavailable">No se pudieron abrir los ajustes</string>
     <string name="map_no_maps_app">No hay ninguna app de mapas instalada</string>
+
+    <string name="ecobot_title">EcoBot</string>
+    <string name="ecobot_greeting_title">¡Hola! Soy EcoBot</string>
+    <string name="ecobot_greeting_subtitle">Tu asistente de reciclaje. Pregúntame escribiendo o con tu voz.</string>
+    <string name="ecobot_suggestion_1">¿Cómo reciclo una botella de plástico?</string>
+    <string name="ecobot_suggestion_2">¿Dónde puedo dejar mis pilas usadas?</string>
+    <string name="ecobot_suggestion_3">¿Cuántos EcoPuntos llevo?</string>
+    <string name="ecobot_suggestion_4">Dame consejos para generar menos residuos</string>
+    <string name="ecobot_input_hint">Escribe tu pregunta</string>
+    <string name="ecobot_listening_hint">Escuchando…</string>
+    <string name="ecobot_send">Enviar</string>
+    <string name="ecobot_mic_start">Hablar</string>
+    <string name="ecobot_mic_stop">Dejar de escuchar</string>
+    <string name="ecobot_speak">Leer en voz alta</string>
+    <string name="ecobot_stop_speaking">Detener lectura</string>
+    <string name="ecobot_speak_replies">Leer las respuestas en voz alta</string>
+    <string name="ecobot_clear">Borrar conversación</string>
+    <string name="ecobot_clear_title">¿Borrar la conversación?</string>
+    <string name="ecobot_clear_message">Se eliminarán todos los mensajes con EcoBot. Esta acción no se puede deshacer.</string>
+    <string name="ecobot_clear_confirm">Borrar</string>
+    <string name="ecobot_local_reply">Respuesta guardada en el teléfono (sin conexión con la IA)</string>
+    <string name="ecobot_thinking">EcoBot está escribiendo…</string>
 </resources>
