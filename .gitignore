@@ -17,3 +17,7 @@ local.properties
 # Cada persona lo descarga desde la consola de Firebase; nunca se versiona.
 
 .idea/misc.xml
+
+# Dispositivo/configuración local de la máquina, no del proyecto.
+.idea/deploymentTargetSelector.xml
+.idea/deviceManager.xml

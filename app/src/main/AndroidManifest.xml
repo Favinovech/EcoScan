@@ -12,12 +12,24 @@
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
 
+    <!-- HU12: micrófono para hablarle a EcoBot (SpeechRecognizer). -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+
     <!-- HU09, parte 2: notificaciones push (FCM) y recordatorios visuales. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <!-- Para abrir la navegación de Google Maps desde "Cómo llegar" (HU07). -->
     <queries>
         <package android:name="com.google.android.apps.maps" />
+
+        <!-- HU12: desde Android 11 la app debe declarar que usa los servicios de voz del
+             teléfono (reconocimiento de voz y síntesis de voz) para poder encontrarlos. -->
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
     </queries>
 
     <application

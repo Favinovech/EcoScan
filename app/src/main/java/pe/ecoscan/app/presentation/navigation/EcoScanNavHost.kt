@@ -15,6 +15,7 @@ import pe.ecoscan.app.presentation.product.ProductDetailRoute
 import pe.ecoscan.app.presentation.profile.ProfileRoute
 import pe.ecoscan.app.presentation.report_form.ReportFormRoute
 import pe.ecoscan.app.presentation.scan.ScanRoute
+import pe.ecoscan.app.presentation.ecobot.EcoBotRoute
 
 private const val PRODUCT_BARCODE_ARG = "barcode"
 private const val PRODUCT_DETAIL_ROUTE = "product/{$PRODUCT_BARCODE_ARG}"
@@ -80,6 +81,9 @@ fun EcoScanNavHost(
                     navController.navigate("dashboard")
                 }
             )
+        }
+        composable(EcoScanDestination.EcoBot.route) {
+            EcoBotRoute()
         }
         composable(EcoScanDestination.Profile.route) {
             ProfileRoute(
