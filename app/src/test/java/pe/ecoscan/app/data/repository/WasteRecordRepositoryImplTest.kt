@@ -70,36 +70,40 @@ class WasteRecordRepositoryImplTest {
     }
 
     @Test
-    fun `insert guarda el registro con el usuario, un syncId y pendiente de sincronizar`() = runTest(testDispatcher) {
-        signedInAs("uid-1")
-        coEvery { dao.insert(any()) } returns 1L
-        val record = WasteRecord("0", WasteCategory.PLASTIC, weightKg = 2.5, points = 25, recordedAt = 500L)
+    fun `insertWasteRecord guarda el registro con el usuario, un syncId y pendiente de sincronizar`() =
+        runTest(testDispatcher) {
+            signedInAs("uid-1")
+            coEvery { dao.insert(any()) } returns 1L
+            val record = WasteRecord("0", WasteCategory.PLASTIC, weightKg = 2.5, points = 25, recordedAt = 500L)
 
-        repository.insert(record)
+            val result = repository.insertWasteRecord(record)
 
-        coVerify {
-            dao.insert(
-                match {
-                    it.userId == "uid-1" &&
-                            it.syncId.isNotEmpty() &&
-                            !it.isSynced &&
-                            !it.isDeleted &&
-                            it.category == WasteCategory.PLASTIC &&
-                            it.weightKg == 2.5 &&
-                            it.points == 25 &&
-                            it.recordedAt == 500L
-                }
-            )
+            assertTrue(result.isSuccess)
+            assertTrue(result.getOrNull()?.isNotEmpty() == true)
+            coVerify {
+                dao.insert(
+                    match {
+                        it.userId == "uid-1" &&
+                                it.syncId == result.getOrNull() &&
+                                !it.isSynced &&
+                                !it.isDeleted &&
+                                it.category == WasteCategory.PLASTIC &&
+                                it.weightKg == 2.5 &&
+                                it.points == 25 &&
+                                it.recordedAt == 500L
+                    }
+                )
+            }
+            coVerify { syncScheduler.enqueuePendingSync() }
         }
-        coVerify { syncScheduler.enqueuePendingSync() }
-    }
 
     @Test
-    fun `insert sin sesion no guarda nada`() = runTest(testDispatcher) {
+    fun `insertWasteRecord sin sesion falla y no guarda nada`() = runTest(testDispatcher) {
         signedInAs(null)
 
-        repository.insert(WasteRecord("0", WasteCategory.PLASTIC, 1.0, 10, 1L))
+        val result = repository.insertWasteRecord(WasteRecord("0", WasteCategory.PLASTIC, 1.0, 10, 1L))
 
+        assertTrue(result.isFailure)
         coVerify(exactly = 0) { dao.insert(any()) }
     }
 

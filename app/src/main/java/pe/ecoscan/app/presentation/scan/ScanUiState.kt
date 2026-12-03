@@ -15,5 +15,6 @@ data class ScanUiState(
     val errorMessage: String? = null,
     val classificationError: String? = null,
     val hasCameraPermission: Boolean = false,
-    val detectedBarcode: String? = null
+    val detectedBarcode: String? = null,
+    val duplicateScanWarning: Boolean = false
 )

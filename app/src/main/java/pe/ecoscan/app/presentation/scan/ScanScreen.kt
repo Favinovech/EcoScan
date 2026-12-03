@@ -95,6 +95,14 @@ fun ScanRoute(
         }
     }
 
+    val duplicateScanWarningText = stringResource(R.string.scan_duplicate_warning)
+    LaunchedEffect(uiState.duplicateScanWarning) {
+        if (uiState.duplicateScanWarning) {
+            snackbarHostState.showSnackbar(duplicateScanWarningText)
+            viewModel.clearDuplicateWarning()
+        }
+    }
+
     ScanScreen(
         uiState = uiState,
         snackbarHostState = snackbarHostState,

@@ -121,4 +121,27 @@ class EcoScanMigrationsTest {
         assertEquals(0, pointsCursor.getInt(0))
         pointsCursor.close()
     }
+
+    @Test
+    fun migrate6To7ConservaLosDatosYCreaScanFingerprintsVacia() {
+        var db = helper.createDatabase(testDbName, 6)
+        db.execSQL(
+            "INSERT INTO waste_records " +
+                "(id, category, weightKg, points, recordedAt, userId, syncId, isDeleted, updatedAt) " +
+                "VALUES (1, 'ORGANIC', 1.0, 5, 6000, 'u1', 'sync-1', 0, 6000)"
+        )
+        db.close()
+
+        db = helper.runMigrationsAndValidate(testDbName, 7, true, MIGRATION_6_7)
+
+        val recordsCursor = db.query("SELECT category FROM waste_records WHERE id = 1")
+        assertTrue(recordsCursor.moveToFirst())
+        assertEquals("ORGANIC", recordsCursor.getString(0))
+        recordsCursor.close()
+
+        val fingerprintsCursor = db.query("SELECT COUNT(*) FROM scan_fingerprints")
+        assertTrue(fingerprintsCursor.moveToFirst())
+        assertEquals(0, fingerprintsCursor.getInt(0))
+        fingerprintsCursor.close()
+    }
 }

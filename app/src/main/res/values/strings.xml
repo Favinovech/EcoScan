@@ -10,6 +10,7 @@
     <string name="content_description_back">Volver</string>
 
     <string name="scan_title">Escanear</string>
+    <string name="scan_duplicate_warning">Este residuo ya se registró hace poco. No suma EcoPuntos.</string>
     <string name="map_title">Mapa</string>
     <string name="profile_title">Perfil</string>
     <string name="history_title">Historial de reciclaje</string>

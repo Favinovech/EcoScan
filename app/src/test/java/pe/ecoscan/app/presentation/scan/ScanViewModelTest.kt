@@ -17,11 +17,13 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import pe.ecoscan.app.core.common.DispatcherProvider
-import pe.ecoscan.app.data.repository.WasteRecordRepositoryImpl
 import pe.ecoscan.app.data.scanner.BarcodeDetector
 import pe.ecoscan.app.domain.model.WasteCategory
 import pe.ecoscan.app.domain.model.WasteClassification
+import pe.ecoscan.app.domain.model.WasteRecord
 import pe.ecoscan.app.domain.usecase.ClassifyWasteUseCase
+import pe.ecoscan.app.domain.usecase.RegisterScanResult
+import pe.ecoscan.app.domain.usecase.RegisterScanUseCase
 import java.io.FileNotFoundException
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -36,7 +38,7 @@ class ScanViewModelTest {
     }
 
     private val classifyWasteUseCase = mockk<ClassifyWasteUseCase>(relaxed = true)
-    private val wasteRecordRepository = mockk<WasteRecordRepositoryImpl>(relaxed = true)
+    private val registerScanUseCase = mockk<RegisterScanUseCase>()
     private val barcodeDetector = mockk<BarcodeDetector>(relaxed = true)
 
     private lateinit var viewModel: ScanViewModel
@@ -46,7 +48,7 @@ class ScanViewModelTest {
         Dispatchers.setMain(testDispatcher)
         viewModel = ScanViewModel(
             classifyWasteUseCase = classifyWasteUseCase,
-            wasteRecordRepository = wasteRecordRepository,
+            registerScanUseCase = registerScanUseCase,
             dispatcherProvider = fakeDispatcherProvider,
             barcodeDetector = barcodeDetector
         )
@@ -112,5 +114,50 @@ class ScanViewModelTest {
         assertNull(state.classification)
         assertFalse(state.isAnalyzing)
         assertTrue(state.hasCameraPermission)
+    }
+
+    private fun captureAndClassify(bitmap: Bitmap, category: WasteCategory) {
+        coEvery { classifyWasteUseCase(bitmap) } returns Result.success(
+            WasteClassification(
+                category = category,
+                confidence = 0.9f,
+                instructions = "",
+                recommendedContainerColor = ""
+            )
+        )
+        coEvery { barcodeDetector.detect(bitmap) } returns Result.success(null)
+        viewModel.onImageCaptured(bitmap)
+        testDispatcher.scheduler.advanceUntilIdle()
+    }
+
+    @Test
+    fun `un escaneo duplicado no se guarda y muestra el aviso`() = runTest(testDispatcher) {
+        val bitmap = mockk<Bitmap>(relaxed = true)
+        captureAndClassify(bitmap, WasteCategory.PLASTIC)
+        coEvery { registerScanUseCase(bitmap, WasteCategory.PLASTIC, any(), any()) } returns RegisterScanResult.Duplicate
+
+        viewModel.saveToHistory()
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        val state = viewModel.uiState.value
+        assertTrue(state.duplicateScanWarning)
+        assertFalse(state.isSavedSuccess)
+        assertFalse(state.isSaving)
+    }
+
+    @Test
+    fun `un escaneo nuevo se guarda`() = runTest(testDispatcher) {
+        val bitmap = mockk<Bitmap>(relaxed = true)
+        captureAndClassify(bitmap, WasteCategory.PLASTIC)
+        val saved = WasteRecord("1", WasteCategory.PLASTIC, 0.5, 15, 1_000L)
+        coEvery { registerScanUseCase(bitmap, WasteCategory.PLASTIC, any(), any()) } returns RegisterScanResult.Saved(saved)
+
+        viewModel.saveToHistory()
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        val state = viewModel.uiState.value
+        assertTrue(state.isSavedSuccess)
+        assertFalse(state.duplicateScanWarning)
+        assertFalse(state.isSaving)
     }
 }
