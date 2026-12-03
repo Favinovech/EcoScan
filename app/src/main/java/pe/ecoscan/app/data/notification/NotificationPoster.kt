@@ -49,7 +49,16 @@ class NotificationPoster @Inject constructor(
             .setAutoCancel(true)
             .build()
 
-        NotificationManagerCompat.from(context).notify(notificationId, notification)
+        // Chequeo explícito junto a la llamada para que Lint (MissingPermission) lo reconozca;
+        // hasNotificationPermission() ya filtra antes de llegar aquí.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+            ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) == PackageManager.PERMISSION_GRANTED
+        ) {
+            NotificationManagerCompat.from(context).notify(notificationId, notification)
+        }
     }
 
     private fun hasNotificationPermission(): Boolean {
