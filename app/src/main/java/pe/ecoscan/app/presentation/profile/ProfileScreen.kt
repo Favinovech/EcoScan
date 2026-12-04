@@ -86,6 +86,7 @@ import kotlin.math.roundToInt
 fun ProfileRoute(
     onSignedOut: () -> Unit,
     onNavigateToMyEcoPoints: () -> Unit = {},
+    onNavigateToRecommendations: () -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: ProfileViewModel = hiltViewModel()
 ) {
@@ -162,6 +163,7 @@ fun ProfileRoute(
         uiState = uiState,
         snackbarHostState = snackbarHostState,
         onNavigateToMyEcoPoints = onNavigateToMyEcoPoints,
+        onNavigateToRecommendations = onNavigateToRecommendations,
         onDisplayNameChange = viewModel::onDisplayNameChange,
         onDistrictChange = viewModel::onDistrictChange,
         onNotificationsChange = viewModel::onNotificationsChange,
@@ -215,6 +217,7 @@ fun ProfileScreen(
     uiState: ProfileUiState,
     snackbarHostState: SnackbarHostState,
     onNavigateToMyEcoPoints: () -> Unit = {},
+    onNavigateToRecommendations: () -> Unit = {},
     onDisplayNameChange: (String) -> Unit,
     onDistrictChange: (String) -> Unit,
     onNotificationsChange: (Boolean) -> Unit,
@@ -281,6 +284,13 @@ fun ProfileScreen(
                 EcoScanButton(
                     text = stringResource(R.string.profile_my_ecopoints),
                     onClick = onNavigateToMyEcoPoints,
+                    variant = EcoScanButtonVariant.TONAL,
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                EcoScanButton(
+                    text = stringResource(R.string.profile_recommendations),
+                    onClick = onNavigateToRecommendations,
                     variant = EcoScanButtonVariant.TONAL,
                     modifier = Modifier.fillMaxWidth()
                 )
