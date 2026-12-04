@@ -111,7 +111,7 @@ plantilla de pull request.
 
 | Integrante | Historias de usuario |
 |---|---|
-| Favinovech | HU01 (arquitectura base), HU05 (código de barras), HU09 (recordatorios y sincronización), HU10 (ecopuntos y canje de recompensas) |
+| Favinovech | HU01 (arquitectura base), HU05 (código de barras), HU09 (recordatorios y sincronización), HU10 (ecopuntos y canje de recompensas), HU13 (recomendaciones y predicción de hábitos) |
 | Bryan Rodríguez T. | HU02 (autenticación), HU04 (escaneo y clasificación), HU08 (reportes comunitarios), HU11 (dashboard de impacto) |
 | Francis Rodríguez Jara | HU03 (gestión de perfil), HU06 (historial), HU07 (mapa de puntos de acopio) |
 
@@ -119,7 +119,7 @@ plantilla de pull request.
 
 ### Completado
 
-HU01 a HU11: arquitectura por capas, sistema de diseño, Room con
+HU01 a HU11 y HU13: arquitectura por capas, sistema de diseño, Room con
 migraciones, Retrofit, navegación Compose, autenticación con Firebase Auth,
 escaneo y clasificación de residuos (CameraX + TFLite + ML Kit), gestión de
 perfil, historial por usuario con sincronización, mapa de puntos de acopio,
@@ -128,4 +128,9 @@ segundo plano (WorkManager + FCM), un dashboard de impacto ambiental, y
 gamificación con EcoPuntos: saldo con detección de escaneos duplicados por
 huella perceptual, niveles e insignias desbloqueables, catálogo de
 recompensas con canje y código QR, y puntos por reporte comunitario
-confirmado (cobro idempotente, ver [docs/HU10.md](docs/HU10.md)).
+confirmado (cobro idempotente, ver [docs/HU10.md](docs/HU10.md)). También
+recomendaciones personalizadas y predicción de hábitos: meta semanal adaptada
+al ritmo del usuario, predicción del material que más desecha, punto de
+acopio recomendado por horario y cercanía, un motor de acciones sugeridas, y
+alertas proactivas cuando el usuario reduce su frecuencia de reciclaje o deja
+de reciclar (ver [docs/HU13.md](docs/HU13.md)).

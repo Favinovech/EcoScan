@@ -32,4 +32,34 @@ class NotificationChannelSelectorTest {
 
         assertEquals(NotificationChannelIds.SILENT, channelId)
     }
+
+    // ---- Canal de hábitos (HU13 criterio 5) ----
+
+    @Test
+    fun `habitos con sonido y vibracion activos devuelve el canal de habitos con ambos`() {
+        val channelId = selectHabitAlertChannelId(soundEnabled = true, vibrationEnabled = true)
+
+        assertEquals(NotificationChannelIds.HABITS_SOUND_AND_VIBRATION, channelId)
+    }
+
+    @Test
+    fun `habitos con solo vibracion activa devuelve el canal de habitos de solo vibracion`() {
+        val channelId = selectHabitAlertChannelId(soundEnabled = false, vibrationEnabled = true)
+
+        assertEquals(NotificationChannelIds.HABITS_VIBRATION_ONLY, channelId)
+    }
+
+    @Test
+    fun `habitos con solo sonido activo devuelve el canal de habitos de solo sonido`() {
+        val channelId = selectHabitAlertChannelId(soundEnabled = true, vibrationEnabled = false)
+
+        assertEquals(NotificationChannelIds.HABITS_SOUND_ONLY, channelId)
+    }
+
+    @Test
+    fun `habitos con ninguno activo devuelve el canal de habitos silencioso`() {
+        val channelId = selectHabitAlertChannelId(soundEnabled = false, vibrationEnabled = false)
+
+        assertEquals(NotificationChannelIds.HABITS_SILENT, channelId)
+    }
 }

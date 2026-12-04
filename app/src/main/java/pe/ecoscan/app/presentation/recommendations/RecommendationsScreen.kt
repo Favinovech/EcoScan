@@ -33,12 +33,14 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import pe.ecoscan.app.R
+import pe.ecoscan.app.core.designsystem.component.EcoScanButton
 import pe.ecoscan.app.core.designsystem.component.EcoScanCard
 import pe.ecoscan.app.core.designsystem.component.EcoScanEmptyState
 import pe.ecoscan.app.core.designsystem.component.EcoScanLoading
 import pe.ecoscan.app.core.designsystem.component.EcoScanTopBar
 import pe.ecoscan.app.core.designsystem.theme.EcoScanTheme
 import pe.ecoscan.app.domain.model.CollectionPoint
+import pe.ecoscan.app.domain.model.HabitAlert
 import pe.ecoscan.app.domain.model.HabitInsights
 import pe.ecoscan.app.domain.model.MaterialPrediction
 import pe.ecoscan.app.domain.model.RecommendedAction
@@ -118,6 +120,7 @@ fun RecommendationsScreen(
                 insights = insights,
                 recommendedPointState = uiState.recommendedPointState,
                 recommendedActions = uiState.recommendedActions,
+                habitAlert = uiState.habitAlert,
                 onNavigateToScan = onNavigateToScan,
                 onNavigateToMyEcoPoints = onNavigateToMyEcoPoints,
                 onNavigateToProfile = onNavigateToProfile,
@@ -135,6 +138,7 @@ private fun RecommendationsContent(
     insights: HabitInsights,
     recommendedPointState: RecommendedCollectionPointUiState,
     recommendedActions: List<RecommendedAction>,
+    habitAlert: HabitAlert?,
     onNavigateToScan: () -> Unit,
     onNavigateToMyEcoPoints: () -> Unit,
     onNavigateToProfile: () -> Unit,
@@ -148,6 +152,9 @@ private fun RecommendationsContent(
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        if (habitAlert != null) {
+            item { HabitAlertCard(alert = habitAlert, onNavigateToScan = onNavigateToScan) }
+        }
         if (recommendedActions.isNotEmpty()) {
             item {
                 RecommendedActionsCard(
@@ -171,6 +178,36 @@ private fun RecommendationsContent(
         }
     }
 }
+
+// Aviso de hábitos (HU13 criterio 6): mismo título y texto que la notificación
+// (VisualHabitAlertNotifier), arriba de «Acciones para ti».
+@Composable
+private fun HabitAlertCard(alert: HabitAlert, onNavigateToScan: () -> Unit, modifier: Modifier = Modifier) {
+    val (title, body) = when (alert) {
+        is HabitAlert.FrequencyDrop -> stringResource(R.string.notification_habit_drop_title) to
+            stringResource(
+                R.string.notification_habit_drop_body,
+                alert.daysWithRecordsLast7,
+                formatDays(alert.baseDaysPerWeek)
+            )
+
+        is HabitAlert.Inactivity -> stringResource(
+            R.string.notification_habit_inactivity_title,
+            alert.daysWithoutRecords
+        ) to stringResource(R.string.notification_habit_inactivity_body)
+    }
+    EcoScanCard(modifier = modifier) {
+        Text(text = title, style = MaterialTheme.typography.titleMedium)
+        Text(
+            text = body,
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.padding(top = 4.dp, bottom = 8.dp)
+        )
+        EcoScanButton(text = stringResource(R.string.recommendations_action_button_scan), onClick = onNavigateToScan)
+    }
+}
+
+private fun formatDays(value: Double): String = String.format("%.1f", value)
 
 @Composable
 private fun WeeklyGoalCard(goal: WeeklyGoalInsight, modifier: Modifier = Modifier) {

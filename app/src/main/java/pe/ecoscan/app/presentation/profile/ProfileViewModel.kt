@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
@@ -21,15 +22,18 @@ import pe.ecoscan.app.data.notification.NotificationPoster
 import pe.ecoscan.app.data.reminder.ReminderScheduler
 import pe.ecoscan.app.domain.model.User
 import pe.ecoscan.app.domain.model.UserProfile
+import pe.ecoscan.app.domain.notification.HabitAlertNotifier
 import pe.ecoscan.app.domain.preferences.NotificationPreferences
 import pe.ecoscan.app.domain.repository.AuthRepository
 import pe.ecoscan.app.domain.usecase.DeleteAccountUseCase
+import pe.ecoscan.app.domain.usecase.GetHabitAlertUseCase
 import pe.ecoscan.app.domain.usecase.ObserveUserProfileUseCase
 import pe.ecoscan.app.domain.usecase.RefreshUserProfileUseCase
 import pe.ecoscan.app.domain.usecase.SaveUserProfileUseCase
 import javax.inject.Inject
 
 private const val TEST_NOTIFICATION_ID = 1002
+private const val TEST_HABIT_ALERT_NOTIFICATION_ID = 1004
 
 @HiltViewModel
 class ProfileViewModel @Inject constructor(
@@ -41,7 +45,9 @@ class ProfileViewModel @Inject constructor(
     private val dispatcherProvider: DispatcherProvider,
     private val reminderScheduler: ReminderScheduler,
     private val notificationPreferences: NotificationPreferences,
-    private val notificationPoster: NotificationPoster
+    private val notificationPoster: NotificationPoster,
+    private val getHabitAlertUseCase: GetHabitAlertUseCase,
+    private val habitAlertNotifier: HabitAlertNotifier
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ProfileUiState())
@@ -234,6 +240,25 @@ class ProfileViewModel @Inject constructor(
     fun onTestNotificationClicked(title: String, body: String) {
         viewModelScope.launch(dispatcherProvider.main) {
             notificationPoster.post(notificationId = TEST_NOTIFICATION_ID, title = title, body = body)
+        }
+    }
+
+    // Botón "Probar alerta de hábitos" (solo en builds debug, ver ProfileScreen): a diferencia
+    // del Worker diario, ignora el límite de 3 días entre avisos. Si no hay caída ni
+    // inactividad ahora mismo, muestra un aviso de ejemplo con los textos recibidos (ya dicen
+    // que es una prueba) en vez de no hacer nada.
+    fun onTestHabitAlertClicked(exampleTitle: String, exampleBody: String) {
+        viewModelScope.launch(dispatcherProvider.main) {
+            val alert = getHabitAlertUseCase().first()
+            if (alert != null) {
+                habitAlertNotifier.notify(alert)
+            } else {
+                notificationPoster.post(
+                    notificationId = TEST_HABIT_ALERT_NOTIFICATION_ID,
+                    title = exampleTitle,
+                    body = exampleBody
+                )
+            }
         }
     }
 
