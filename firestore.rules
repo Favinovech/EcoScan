@@ -20,8 +20,47 @@ service cloud.firestore {
       // users/{uid}/point_transactions/{transactionId}: movimientos de
       // eco-puntos (ver EcoPointsRepositoryImpl). Mismo dueño.
       match /point_transactions/{transactionId} {
-        allow read, write: if request.auth != null && request.auth.uid == uid;
+        // El dueño lee su propio libro de transacciones.
+        allow read: if request.auth != null && request.auth.uid == uid;
+
+        // Por ahora solo se puede crear un canje (REDEMPTION); los puntos por
+        // reporte confirmado (REPORT_APPROVED) los agrega la parte 4 de HU10.
+        allow create: if request.auth != null
+          && request.auth.uid == uid
+          // Solo este tipo de movimiento, con exactamente los campos que
+          // escribe PointTransactionDto.forRedemption (sin id, que lo pone
+          // el @DocumentId, y sin más campos que esos).
+          && request.resource.data.type == 'REDEMPTION'
+          && request.resource.data.keys().hasOnly(
+               ['type', 'points', 'sourceId', 'redemptionCode', 'recordedAt']
+             )
+          // La recompensa referenciada (sourceId) debe existir...
+          && exists(/databases/$(database)/documents/rewards/$(request.resource.data.sourceId))
+          // ...seguir activa...
+          && get(/databases/$(database)/documents/rewards/$(request.resource.data.sourceId)).data.active == true
+          // ...y los puntos deben ser exactamente -cost de esa recompensa:
+          // nadie puede canjear por menos de lo que cuesta.
+          && request.resource.data.points
+               == -get(/databases/$(database)/documents/rewards/$(request.resource.data.sourceId)).data.cost
+          // La fecha la pone el servidor, nunca el cliente.
+          && request.resource.data.recordedAt == request.time
+          // El código de canje respeta el formato ECO-XXXX-XXXX de
+          // RedemptionCodeGenerator (sin 0, O, 1, I ni L).
+          && request.resource.data.redemptionCode is string
+          && request.resource.data.redemptionCode
+               .matches('^ECO-[A-HJ-KM-NP-Z2-9]{4}-[A-HJ-KM-NP-Z2-9]{4}$');
+
+        // Un movimiento ya registrado no se edita ni se borra.
+        allow update, delete: if false;
       }
+    }
+
+    // rewards/{rewardId}: catálogo de recompensas canjeables (ver
+    // RewardRepositoryImpl). Los documentos los crea el administrador desde
+    // la consola de Firebase: la app solo lee.
+    match /rewards/{rewardId} {
+      allow read: if request.auth != null;
+      allow write: if false;
     }
 
     // community_reports/{reportId}: reportes comunitarios de puntos de

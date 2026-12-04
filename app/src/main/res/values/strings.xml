@@ -134,6 +134,33 @@
     <string name="ecopoints_badge_green_week_description">Registra reciclajes 7 días seguidos</string>
     <string name="ecopoints_badge_reporter_name">Reportero</string>
     <string name="ecopoints_badge_reporter_description">Consigue puntos por un reporte comunitario confirmado</string>
+    <string name="ecopoints_redeem_button">Canjear EcoPuntos</string>
+
+    <string name="rewards_title">Recompensas</string>
+    <string name="rewards_balance_label">Saldo disponible</string>
+    <string name="rewards_balance_format">%1$d pts</string>
+    <string name="rewards_catalog_title">Catálogo</string>
+    <string name="rewards_empty_catalog">Todavía no hay recompensas disponibles.</string>
+    <string name="rewards_cost_format">%1$d pts</string>
+    <string name="rewards_missing_points_format">Te faltan %1$d EcoPuntos</string>
+    <string name="rewards_redeem_button">Canjear</string>
+    <string name="rewards_my_redemptions_title">Mis canjes</string>
+    <string name="rewards_empty_redemptions">Todavía no canjeaste ninguna recompensa.</string>
+    <string name="rewards_redemption_points_format">-%1$d pts</string>
+    <string name="rewards_confirm_title">Confirmar canje</string>
+    <string name="rewards_confirm_message_format">¿Canjear \"%1$s\" por %2$d EcoPuntos? Tu saldo quedará en %3$d.</string>
+    <string name="rewards_confirm_button">Confirmar</string>
+    <string name="rewards_error_insufficient_balance">Ya no tienes el saldo suficiente para este canje.</string>
+    <string name="rewards_error_no_connection">Necesitas conexión a internet para canjear.</string>
+    <string name="rewards_error_no_session">Debes iniciar sesión para canjear.</string>
+    <string name="rewards_error_reward_unavailable">Esta recompensa ya no está disponible.</string>
+    <string name="rewards_error_unknown">No se pudo completar el canje. Intenta de nuevo.</string>
+
+    <string name="redemption_qr_title">Código de canje</string>
+    <string name="redemption_qr_content_description">Código QR del canje</string>
+    <string name="redemption_qr_instruction">Muestra este código en el punto de acopio</string>
+    <string name="redemption_qr_date_format">Fecha: %1$s</string>
+    <string name="redemption_qr_not_found">No se encontró este canje.</string>
 
     <string name="map_permission_message">Para mostrarte los puntos de acopio cercanos necesitamos acceder a tu ubicación.</string>
     <string name="map_permission_action">Permitir ubicación</string>

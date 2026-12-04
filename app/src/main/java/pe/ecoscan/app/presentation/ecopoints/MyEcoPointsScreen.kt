@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import pe.ecoscan.app.R
+import pe.ecoscan.app.core.designsystem.component.EcoScanButton
 import pe.ecoscan.app.core.designsystem.component.EcoScanCard
 import pe.ecoscan.app.core.designsystem.component.EcoScanLoading
 import pe.ecoscan.app.core.designsystem.component.EcoScanTopBar
@@ -35,6 +36,7 @@ import pe.ecoscan.app.domain.model.EcoPointsLevelProgress
 @Composable
 fun MyEcoPointsRoute(
     onNavigateBack: () -> Unit,
+    onNavigateToRewards: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: MyEcoPointsViewModel = hiltViewModel()
 ) {
@@ -42,6 +44,7 @@ fun MyEcoPointsRoute(
     MyEcoPointsScreen(
         uiState = uiState,
         onNavigateBack = onNavigateBack,
+        onNavigateToRewards = onNavigateToRewards,
         modifier = modifier
     )
 }
@@ -50,6 +53,7 @@ fun MyEcoPointsRoute(
 fun MyEcoPointsScreen(
     uiState: MyEcoPointsUiState,
     onNavigateBack: () -> Unit = {},
+    onNavigateToRewards: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     Scaffold(
@@ -67,6 +71,7 @@ fun MyEcoPointsScreen(
             MyEcoPointsContent(
                 uiState = uiState,
                 levelProgress = uiState.levelProgress,
+                onNavigateToRewards = onNavigateToRewards,
                 modifier = Modifier.padding(paddingValues)
             )
         }
@@ -77,6 +82,7 @@ fun MyEcoPointsScreen(
 private fun MyEcoPointsContent(
     uiState: MyEcoPointsUiState,
     levelProgress: EcoPointsLevelProgress,
+    onNavigateToRewards: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     LazyVerticalGrid(
@@ -88,6 +94,13 @@ private fun MyEcoPointsContent(
     ) {
         item(span = { GridItemSpan(maxLineSpan) }) {
             BalanceCard(uiState = uiState)
+        }
+        item(span = { GridItemSpan(maxLineSpan) }) {
+            EcoScanButton(
+                text = stringResource(R.string.ecopoints_redeem_button),
+                onClick = onNavigateToRewards,
+                modifier = Modifier.fillMaxWidth()
+            )
         }
         item(span = { GridItemSpan(maxLineSpan) }) {
             LevelCard(levelProgress = levelProgress)
