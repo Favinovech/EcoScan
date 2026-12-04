@@ -9,6 +9,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import pe.ecoscan.app.presentation.auth.LoginRoute
 import pe.ecoscan.app.presentation.dashboard.DashboardRoute
+import pe.ecoscan.app.presentation.ecopoints.MyEcoPointsRoute
 import pe.ecoscan.app.presentation.history.HistoryRoute
 import pe.ecoscan.app.presentation.map.MapRoute
 import pe.ecoscan.app.presentation.product.ProductDetailRoute
@@ -75,10 +76,18 @@ fun EcoScanNavHost(
                 onNavigateBack = { navController.popBackStack() }
             )
         }
+        composable("ecopoints") {
+            MyEcoPointsRoute(
+                onNavigateBack = { navController.popBackStack() }
+            )
+        }
         composable(EcoScanDestination.History.route) {
             HistoryRoute(
                 onNavigateToDashboard = {
                     navController.navigate("dashboard")
+                },
+                onNavigateToMyEcoPoints = {
+                    navController.navigate("ecopoints")
                 }
             )
         }
@@ -91,6 +100,9 @@ fun EcoScanNavHost(
                     navController.navigate("login") {
                         popUpTo(navController.graph.id) { inclusive = true }
                     }
+                },
+                onNavigateToMyEcoPoints = {
+                    navController.navigate("ecopoints")
                 }
             )
         }

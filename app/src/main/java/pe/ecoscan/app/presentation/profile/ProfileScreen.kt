@@ -85,6 +85,7 @@ import kotlin.math.roundToInt
 @Composable
 fun ProfileRoute(
     onSignedOut: () -> Unit,
+    onNavigateToMyEcoPoints: () -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: ProfileViewModel = hiltViewModel()
 ) {
@@ -160,6 +161,7 @@ fun ProfileRoute(
     ProfileScreen(
         uiState = uiState,
         snackbarHostState = snackbarHostState,
+        onNavigateToMyEcoPoints = onNavigateToMyEcoPoints,
         onDisplayNameChange = viewModel::onDisplayNameChange,
         onDistrictChange = viewModel::onDistrictChange,
         onNotificationsChange = viewModel::onNotificationsChange,
@@ -212,6 +214,7 @@ private fun hasPostNotificationsPermission(context: android.content.Context): Bo
 fun ProfileScreen(
     uiState: ProfileUiState,
     snackbarHostState: SnackbarHostState,
+    onNavigateToMyEcoPoints: () -> Unit = {},
     onDisplayNameChange: (String) -> Unit,
     onDistrictChange: (String) -> Unit,
     onNotificationsChange: (Boolean) -> Unit,
@@ -274,6 +277,13 @@ fun ProfileScreen(
                         color = MaterialTheme.colorScheme.tertiary
                     )
                 }
+
+                EcoScanButton(
+                    text = stringResource(R.string.profile_my_ecopoints),
+                    onClick = onNavigateToMyEcoPoints,
+                    variant = EcoScanButtonVariant.TONAL,
+                    modifier = Modifier.fillMaxWidth()
+                )
 
                 EcoScanCard {
                     Text(
