@@ -22,7 +22,10 @@ data class RewardsUiState(
     val isRedeeming: Boolean = false,
     val errorReason: RewardsErrorReason? = null,
     // Evento de una sola vez: id de la transacción cuyo QR hay que abrir apenas se canjea.
-    val openQrForTransactionId: String? = null
+    val openQrForTransactionId: String? = null,
+    // Mensaje de una sola vez (Snackbar): se llena cuando ClaimReportPointsUseCase cobró
+    // puntos de reportes confirmados al abrir la pantalla.
+    val pointsClaimedMessage: String? = null
 )
 
 data class RewardOption(

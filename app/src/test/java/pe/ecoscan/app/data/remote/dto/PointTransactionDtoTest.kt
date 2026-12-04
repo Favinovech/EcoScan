@@ -48,4 +48,16 @@ class PointTransactionDtoTest {
         assertEquals("ECO-AB3C-7HKT", dto.redemptionCode)
         assertNull(dto.recordedAt)
     }
+
+    @Test
+    fun `forReportApproved arma el documento sin id, fecha ni codigo de canje`() {
+        val dto = PointTransactionDto.forReportApproved(reportId = "r1", points = 50)
+
+        assertEquals("", dto.id)
+        assertEquals(PointTransactionType.REPORT_APPROVED.name, dto.type)
+        assertEquals(50, dto.points)
+        assertEquals("r1", dto.sourceId)
+        assertNull(dto.redemptionCode)
+        assertNull(dto.recordedAt)
+    }
 }

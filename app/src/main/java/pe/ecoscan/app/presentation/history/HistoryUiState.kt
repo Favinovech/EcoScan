@@ -9,7 +9,8 @@ data class HistoryUiState(
     val records: List<WasteRecord> = emptyList(),
     // Cantidad de registros sin filtrar, para distinguir "no hay nada" de "el filtro no encontró nada".
     val totalRecords: Int = 0,
-    // EcoPuntos de todos los registros, sin filtrar.
+    // Saldo de EcoPuntos del usuario (GetEcoPointsSummaryUseCase): el mismo que «Mis
+    // EcoPuntos». No lo cambian los filtros de la lista.
     val totalPoints: Int = 0,
     val filteredWeightKg: Double = 0.0,
     val selectedCategory: WasteCategory? = null,

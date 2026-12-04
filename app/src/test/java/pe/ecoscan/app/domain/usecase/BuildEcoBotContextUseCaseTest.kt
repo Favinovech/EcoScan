@@ -13,6 +13,7 @@ import org.junit.Test
 import pe.ecoscan.app.core.common.ErrorType
 import pe.ecoscan.app.core.common.Resource
 import pe.ecoscan.app.domain.model.CollectionPoint
+import pe.ecoscan.app.domain.model.EcoPointsSummary
 import pe.ecoscan.app.domain.model.GeoPoint
 import pe.ecoscan.app.domain.model.User
 import pe.ecoscan.app.domain.model.UserProfile
@@ -32,9 +33,15 @@ class BuildEcoBotContextUseCaseTest {
     private val wasteRecordRepository = mockk<WasteRecordRepository>()
     private val locationRepository = mockk<LocationRepository>()
     private val collectionPointRepository = mockk<CollectionPointRepository>()
+    private val getEcoPointsSummaryUseCase = mockk<GetEcoPointsSummaryUseCase>()
 
     private val useCase = BuildEcoBotContextUseCase(
-        authRepository, profileRepository, wasteRecordRepository, locationRepository, collectionPointRepository
+        authRepository,
+        profileRepository,
+        wasteRecordRepository,
+        locationRepository,
+        collectionPointRepository,
+        getEcoPointsSummaryUseCase
     )
 
     private val now = 1_800_000_000_000L
@@ -63,6 +70,10 @@ class BuildEcoBotContextUseCaseTest {
         every { authRepository.currentUser } returns flowOf(User("uid-1", "ana@ecoscan.pe", true))
         every { profileRepository.observeProfile("uid-1") } returns flowOf(profile)
         every { wasteRecordRepository.getWasteRecords() } returns flowOf(records)
+        // Mismo balance que antes sumaba records.points (15+30+30+125), para no cambiar
+        // las aserciones existentes.
+        every { getEcoPointsSummaryUseCase() } returns
+            flowOf(EcoPointsSummary(scanPoints = 200, reportPoints = 0, redeemedPoints = 0))
     }
 
     @Test
@@ -159,6 +170,7 @@ class BuildEcoBotContextUseCaseTest {
     fun `sin sesion el contexto usa solo el historial local`() = runTest {
         every { authRepository.currentUser } returns flowOf(null)
         every { wasteRecordRepository.getWasteRecords() } returns flowOf(emptyList())
+        every { getEcoPointsSummaryUseCase() } returns flowOf(EcoPointsSummary(0, 0, 0))
         coEvery { locationRepository.getCurrentLocation() } returns Result.failure(SecurityException())
 
         val context = useCase("hola", now)

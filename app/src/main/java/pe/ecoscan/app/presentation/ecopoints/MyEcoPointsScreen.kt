@@ -11,9 +11,13 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.stringResource
@@ -45,6 +49,7 @@ fun MyEcoPointsRoute(
         uiState = uiState,
         onNavigateBack = onNavigateBack,
         onNavigateToRewards = onNavigateToRewards,
+        onUserMessageShown = viewModel::clearUserMessage,
         modifier = modifier
     )
 }
@@ -54,8 +59,18 @@ fun MyEcoPointsScreen(
     uiState: MyEcoPointsUiState,
     onNavigateBack: () -> Unit = {},
     onNavigateToRewards: () -> Unit = {},
+    onUserMessageShown: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    LaunchedEffect(uiState.userMessage) {
+        uiState.userMessage?.let { message ->
+            snackbarHostState.showSnackbar(message)
+            onUserMessageShown()
+        }
+    }
+
     Scaffold(
         modifier = modifier,
         topBar = {
@@ -63,7 +78,8 @@ fun MyEcoPointsScreen(
                 title = stringResource(R.string.ecopoints_title),
                 onNavigateBack = onNavigateBack
             )
-        }
+        },
+        snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { paddingValues ->
         if (uiState.isLoading || uiState.levelProgress == null) {
             EcoScanLoading(modifier = Modifier.padding(paddingValues))

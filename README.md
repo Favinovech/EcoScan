@@ -111,7 +111,7 @@ plantilla de pull request.
 
 | Integrante | Historias de usuario |
 |---|---|
-| Favinovech | HU01 (arquitectura base), HU05 (código de barras), HU09 (recordatorios y sincronización), HU10 (ecopuntos y detección de duplicados — en curso) |
+| Favinovech | HU01 (arquitectura base), HU05 (código de barras), HU09 (recordatorios y sincronización), HU10 (ecopuntos y canje de recompensas) |
 | Bryan Rodríguez T. | HU02 (autenticación), HU04 (escaneo y clasificación), HU08 (reportes comunitarios), HU11 (dashboard de impacto) |
 | Francis Rodríguez Jara | HU03 (gestión de perfil), HU06 (historial), HU07 (mapa de puntos de acopio) |
 
@@ -119,14 +119,13 @@ plantilla de pull request.
 
 ### Completado
 
-HU01 a HU09 y HU11: arquitectura por capas, sistema de diseño, Room con
+HU01 a HU11: arquitectura por capas, sistema de diseño, Room con
 migraciones, Retrofit, navegación Compose, autenticación con Firebase Auth,
 escaneo y clasificación de residuos (CameraX + TFLite + ML Kit), gestión de
 perfil, historial por usuario con sincronización, mapa de puntos de acopio,
 reportes comunitarios (Firestore + Storage), recordatorios y sincronización en
-segundo plano (WorkManager + FCM), y un dashboard de impacto ambiental.
-
-### En curso
-
-HU10: ecopuntos y detección de escaneos duplicados mediante huellas
-perceptuales.
+segundo plano (WorkManager + FCM), un dashboard de impacto ambiental, y
+gamificación con EcoPuntos: saldo con detección de escaneos duplicados por
+huella perceptual, niveles e insignias desbloqueables, catálogo de
+recompensas con canje y código QR, y puntos por reporte comunitario
+confirmado (cobro idempotente, ver [docs/HU10.md](docs/HU10.md)).

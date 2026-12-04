@@ -23,6 +23,7 @@ import pe.ecoscan.app.domain.model.EcoPointsSummary
 import pe.ecoscan.app.domain.model.PointTransaction
 import pe.ecoscan.app.domain.model.PointTransactionType
 import pe.ecoscan.app.domain.model.Reward
+import pe.ecoscan.app.domain.usecase.ClaimReportPointsUseCase
 import pe.ecoscan.app.domain.usecase.GetEcoPointsSummaryUseCase
 import pe.ecoscan.app.domain.usecase.GetMyRedemptionsUseCase
 import pe.ecoscan.app.domain.usecase.GetRewardCatalogUseCase
@@ -47,6 +48,7 @@ class RewardsViewModelTest {
     private val getRewardCatalogUseCase = mockk<GetRewardCatalogUseCase>()
     private val getMyRedemptionsUseCase = mockk<GetMyRedemptionsUseCase>()
     private val redeemRewardUseCase = mockk<RedeemRewardUseCase>()
+    private val claimReportPointsUseCase = mockk<ClaimReportPointsUseCase>()
 
     @Before
     fun setUp() {
@@ -54,6 +56,7 @@ class RewardsViewModelTest {
         every { getEcoPointsSummaryUseCase() } returns flowOf(EcoPointsSummary(scanPoints = 150, reportPoints = 0, redeemedPoints = 0))
         every { getRewardCatalogUseCase() } returns flowOf(listOf(affordable, expensive))
         every { getMyRedemptionsUseCase() } returns flowOf(emptyList())
+        coEvery { claimReportPointsUseCase() } returns 0
     }
 
     @After
@@ -66,6 +69,7 @@ class RewardsViewModelTest {
         getRewardCatalogUseCase,
         getMyRedemptionsUseCase,
         redeemRewardUseCase,
+        claimReportPointsUseCase,
         fakeDispatcherProvider
     )
 
@@ -132,5 +136,32 @@ class RewardsViewModelTest {
             assertFalse(finalState.isRedeeming)
             cancelAndIgnoreRemainingEvents()
         }
+    }
+
+    @Test
+    fun `si se cobraron reportes confirmados avisa cuantos EcoPuntos se ganaron`() = runTest {
+        coEvery { claimReportPointsUseCase() } returns 50
+        val viewModel = buildViewModel()
+        // _uiState se actualiza por dos corrutinas independientes (catálogo y cobro) desde
+        // el init, sin depender de que alguien observe uiState: se deja asentar antes de
+        // suscribirse para leer directamente el estado final, ya con ambas actualizaciones.
+        advanceUntilIdle()
+
+        viewModel.uiState.test {
+            val state = awaitItem()
+            assertEquals("Ganaste 50 EcoPuntos por reportes confirmados", state.pointsClaimedMessage)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `onPointsClaimedMessageShown limpia el mensaje`() = runTest {
+        coEvery { claimReportPointsUseCase() } returns 50
+        val viewModel = buildViewModel()
+        advanceUntilIdle()
+
+        viewModel.onPointsClaimedMessageShown()
+
+        assertEquals(null, viewModel.uiState.value.pointsClaimedMessage)
     }
 }

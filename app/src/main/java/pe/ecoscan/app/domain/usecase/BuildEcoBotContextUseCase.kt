@@ -14,14 +14,16 @@ import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
 // Reúne los datos del usuario con los que EcoBot personaliza la respuesta (HU12): su
-// historial de reciclaje, su perfil y su ubicación. Todo es opcional: si algo no está
-// disponible (sin permiso de ubicación, sin perfil) se omite y el chat sigue funcionando.
+// historial de reciclaje, su perfil, su ubicación y su saldo de EcoPuntos. Todo es
+// opcional: si algo no está disponible (sin permiso de ubicación, sin perfil) se omite y
+// el chat sigue funcionando.
 class BuildEcoBotContextUseCase @Inject constructor(
     private val authRepository: AuthRepository,
     private val profileRepository: ProfileRepository,
     private val wasteRecordRepository: WasteRecordRepository,
     private val locationRepository: LocationRepository,
-    private val collectionPointRepository: CollectionPointRepository
+    private val collectionPointRepository: CollectionPointRepository,
+    private val getEcoPointsSummaryUseCase: GetEcoPointsSummaryUseCase
 ) {
 
     suspend operator fun invoke(
@@ -48,11 +50,15 @@ class BuildEcoBotContextUseCase @Inject constructor(
             emptyList()
         }
 
+        // Saldo real (escaneos + reportes confirmados - canjes): el mismo que ve el usuario
+        // en el historial y en «Mis EcoPuntos», no solo la suma de los escaneos.
+        val balance = getEcoPointsSummaryUseCase().first().balance
+
         return EcoBotContext(
             userName = profile?.displayName?.takeIf { it.isNotBlank() },
             district = profile?.district?.takeIf { it.isNotBlank() },
             location = location,
-            totalPoints = records.sumOf { it.points },
+            totalPoints = balance,
             totalRecords = records.size,
             weeklyGoalKg = profile?.weeklyGoalKg,
             kgLast30Days = recent.sumOf { it.weightKg },

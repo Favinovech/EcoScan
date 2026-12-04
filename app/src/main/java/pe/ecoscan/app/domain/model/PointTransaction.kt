@@ -15,4 +15,10 @@ data class PointTransaction(
     val sourceId: String,
     val recordedAt: Long,
     val redemptionCode: String? = null
-)
+) {
+    companion object {
+        // Único lugar del dominio donde vive este número: cuánto paga un reporte comunitario
+        // confirmado (HU10 parte 4). firestore.rules valida el mismo valor por separado.
+        const val REPORT_APPROVED_POINTS = 50
+    }
+}

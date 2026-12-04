@@ -15,12 +15,13 @@ import kotlinx.coroutines.launch
 import pe.ecoscan.app.core.common.DispatcherProvider
 import pe.ecoscan.app.core.common.Resource
 import pe.ecoscan.app.core.common.asResource
+import pe.ecoscan.app.domain.model.EcoPointsSummary
 import pe.ecoscan.app.domain.model.WasteCategory
 import pe.ecoscan.app.domain.model.WasteRecord
 import pe.ecoscan.app.domain.model.WasteRecordFilter
 import pe.ecoscan.app.domain.usecase.DeleteWasteRecordUseCase
 import pe.ecoscan.app.domain.usecase.FilterWasteRecordsUseCase
-import pe.ecoscan.app.domain.usecase.GetTotalPointsUseCase
+import pe.ecoscan.app.domain.usecase.GetEcoPointsSummaryUseCase
 import pe.ecoscan.app.domain.usecase.GetWasteRecordsUseCase
 import pe.ecoscan.app.domain.usecase.UpdateWasteRecordUseCase
 import javax.inject.Inject
@@ -35,7 +36,7 @@ private data class FilterSelection(
 @HiltViewModel
 class HistoryViewModel @Inject constructor(
     private val getWasteRecordsUseCase: GetWasteRecordsUseCase,
-    private val getTotalPointsUseCase: GetTotalPointsUseCase,
+    private val getEcoPointsSummaryUseCase: GetEcoPointsSummaryUseCase,
     private val filterWasteRecordsUseCase: FilterWasteRecordsUseCase,
     private val updateWasteRecordUseCase: UpdateWasteRecordUseCase,
     private val deleteWasteRecordUseCase: DeleteWasteRecordUseCase,
@@ -52,17 +53,22 @@ class HistoryViewModel @Inject constructor(
     }
 
     private fun observeWasteRecords() {
-        combine(getWasteRecordsUseCase().asResource(), filterSelection) { resource, selection ->
-            resource to selection
-        }
-            .onEach { (resource, selection) -> _uiState.update { it.reduce(resource, selection) } }
+        combine(
+            getWasteRecordsUseCase().asResource(),
+            filterSelection,
+            getEcoPointsSummaryUseCase()
+        ) { resource, selection, summary -> Triple(resource, selection, summary) }
+            .onEach { (resource, selection, summary) ->
+                _uiState.update { it.reduce(resource, selection, summary) }
+            }
             .flowOn(dispatcherProvider.io)
             .launchIn(viewModelScope)
     }
 
     private fun HistoryUiState.reduce(
         resource: Resource<List<WasteRecord>>,
-        selection: FilterSelection
+        selection: FilterSelection,
+        summary: EcoPointsSummary
     ): HistoryUiState = when (resource) {
         is Resource.Loading -> copy(isLoading = true, errorMessage = null)
         is Resource.Success -> {
@@ -71,7 +77,9 @@ class HistoryViewModel @Inject constructor(
                 isLoading = false,
                 records = filtered,
                 totalRecords = resource.data.size,
-                totalPoints = getTotalPointsUseCase(resource.data),
+                // Mismo saldo que «Mis EcoPuntos» (GetEcoPointsSummaryUseCase): escaneos +
+                // reportes confirmados - canjes. Los filtros de la lista no lo afectan.
+                totalPoints = summary.balance,
                 filteredWeightKg = filtered.sumOf { it.weightKg },
                 selectedCategory = selection.category,
                 datePreset = selection.preset,

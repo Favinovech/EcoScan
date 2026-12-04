@@ -17,4 +17,9 @@ interface EcoPointsRepository {
     // Canjea una recompensa dentro de una transacción de Firestore: falla de inmediato si
     // no hay conexión y nunca deja un canje a medias.
     suspend fun redeem(uid: String, reward: Reward, redemptionCode: String): Result<RedemptionOutcome>
+
+    // Registra el cobro de un reporte comunitario confirmado (HU10 parte 4): el id del
+    // movimiento es el id del reporte, así que un mismo reporte nunca paga dos veces (ver
+    // ClaimReportPointsUseCase y la regla de creación de REPORT_APPROVED en firestore.rules).
+    suspend fun recordReportApproved(uid: String, reportId: String, points: Int): Result<Unit>
 }
