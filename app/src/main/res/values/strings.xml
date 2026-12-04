@@ -19,7 +19,7 @@
     <string name="placeholder_available_next_sprint">Disponible en el Sprint 3</string>
 
     <string name="history_empty_message">Aún no registraste ningún reciclaje</string>
-    <string name="history_points_label">EcoPuntos acumulados</string>
+    <string name="history_points_label">Saldo de EcoPuntos</string>
     <string name="history_total_points_format">%1$d pts</string>
     <string name="history_record_format">%1$s kg · %2$d pts</string>
 

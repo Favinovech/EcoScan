@@ -60,6 +60,7 @@ fun RewardsRoute(
         onRedeemDismissed = viewModel::onRedeemDismissed,
         onRedeemConfirmed = viewModel::onRedeemConfirmed,
         onErrorShown = viewModel::onErrorShown,
+        onPointsClaimedMessageShown = viewModel::onPointsClaimedMessageShown,
         onRedemptionClick = { onNavigateToQr(it.id) },
         modifier = modifier
     )
@@ -73,6 +74,7 @@ fun RewardsScreen(
     onRedeemDismissed: () -> Unit = {},
     onRedeemConfirmed: () -> Unit = {},
     onErrorShown: () -> Unit = {},
+    onPointsClaimedMessageShown: () -> Unit = {},
     onRedemptionClick: (PointTransaction) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
@@ -83,6 +85,13 @@ fun RewardsScreen(
         errorMessage?.let { message ->
             snackbarHostState.showSnackbar(message)
             onErrorShown()
+        }
+    }
+
+    LaunchedEffect(uiState.pointsClaimedMessage) {
+        uiState.pointsClaimedMessage?.let { message ->
+            snackbarHostState.showSnackbar(message)
+            onPointsClaimedMessageShown()
         }
     }
 

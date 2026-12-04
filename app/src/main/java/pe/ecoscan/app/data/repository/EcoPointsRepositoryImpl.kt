@@ -86,6 +86,18 @@ class EcoPointsRepositoryImpl @Inject constructor(
             }
         }
 
+    // El id del documento es el id del reporte (lo elige ClaimReportPointsUseCase), así que
+    // si ya existe, firestore.rules rechaza este set() como "update" (allow update: if false):
+    // un reporte nunca puede pagar dos veces.
+    override suspend fun recordReportApproved(uid: String, reportId: String, points: Int): Result<Unit> =
+        withContext(dispatchers.io) {
+            runCatching {
+                val dto = PointTransactionDto.forReportApproved(reportId = reportId, points = points)
+                transactionsCollection(uid).document(reportId).set(dto).await()
+                Unit
+            }
+        }
+
     private fun transactionsCollection(uid: String) =
         firestore.collection(USERS_COLLECTION).document(uid).collection(TRANSACTIONS_COLLECTION)
 

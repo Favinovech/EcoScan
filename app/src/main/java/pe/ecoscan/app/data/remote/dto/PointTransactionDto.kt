@@ -40,5 +40,14 @@ data class PointTransactionDto(
                 sourceId = rewardId,
                 redemptionCode = redemptionCode
             )
+
+        // Documento a escribir al cobrar un reporte confirmado: tampoco lleva id (lo pone
+        // ClaimReportPointsUseCase al elegir el id del documento, igual al id del reporte).
+        fun forReportApproved(reportId: String, points: Int): PointTransactionDto =
+            PointTransactionDto(
+                type = PointTransactionType.REPORT_APPROVED.name,
+                points = points,
+                sourceId = reportId
+            )
     }
 }

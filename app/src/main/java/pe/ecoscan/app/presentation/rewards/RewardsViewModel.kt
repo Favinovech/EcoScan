@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import pe.ecoscan.app.core.common.DispatcherProvider
 import pe.ecoscan.app.domain.model.Reward
+import pe.ecoscan.app.domain.usecase.ClaimReportPointsUseCase
 import pe.ecoscan.app.domain.usecase.GetEcoPointsSummaryUseCase
 import pe.ecoscan.app.domain.usecase.GetMyRedemptionsUseCase
 import pe.ecoscan.app.domain.usecase.GetRewardCatalogUseCase
@@ -23,13 +24,16 @@ import javax.inject.Inject
 
 // Pantalla «Recompensas» (HU10 parte 3): catálogo ordenado por costo, saldo, confirmación
 // de canje y «Mis canjes». El catálogo y los canjes llegan combinados en un solo Flow; el
-// diálogo de confirmación y el canje en curso son estado propio de la pantalla.
+// diálogo de confirmación y el canje en curso son estado propio de la pantalla. Al abrirse,
+// cobra los reportes confirmados pendientes (HU10 parte 4) y avisa cuántos EcoPuntos nuevos
+// se ganaron, si corresponde.
 @HiltViewModel
 class RewardsViewModel @Inject constructor(
     private val getEcoPointsSummaryUseCase: GetEcoPointsSummaryUseCase,
     private val getRewardCatalogUseCase: GetRewardCatalogUseCase,
     private val getMyRedemptionsUseCase: GetMyRedemptionsUseCase,
     private val redeemRewardUseCase: RedeemRewardUseCase,
+    private val claimReportPointsUseCase: ClaimReportPointsUseCase,
     private val dispatcherProvider: DispatcherProvider
 ) : ViewModel() {
 
@@ -38,6 +42,18 @@ class RewardsViewModel @Inject constructor(
 
     init {
         observeCatalogAndRedemptions()
+        claimReportPoints()
+    }
+
+    private fun claimReportPoints() {
+        viewModelScope.launch(dispatcherProvider.main) {
+            val claimedPoints = claimReportPointsUseCase()
+            if (claimedPoints > 0) {
+                _uiState.update {
+                    it.copy(pointsClaimedMessage = "Ganaste $claimedPoints EcoPuntos por reportes confirmados")
+                }
+            }
+        }
     }
 
     private fun observeCatalogAndRedemptions() {
@@ -121,5 +137,9 @@ class RewardsViewModel @Inject constructor(
 
     fun onErrorShown() {
         _uiState.update { it.copy(errorReason = null) }
+    }
+
+    fun onPointsClaimedMessageShown() {
+        _uiState.update { it.copy(pointsClaimedMessage = null) }
     }
 }
