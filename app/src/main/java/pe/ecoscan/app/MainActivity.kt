@@ -15,8 +15,15 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         // HU13 criterio 5: si se abrió al tocar una alerta de hábitos, navega directo a
-        // «Recomendaciones» en vez de quedarse en la pantalla inicial.
-        val initialDeepLinkRoute = intent?.getStringExtra(NotificationPoster.EXTRA_NAVIGATE_TO)
+        // «Recomendaciones» en vez de quedarse en la pantalla inicial. Solo la primera vez
+        // (savedInstanceState == null): si no, rotar la pantalla o cambiar de modo claro/oscuro
+        // recrea la Activity con el mismo intent y volvería a navegar, duplicando la pantalla
+        // en la pila.
+        val initialDeepLinkRoute = if (savedInstanceState == null) {
+            intent?.getStringExtra(NotificationPoster.EXTRA_NAVIGATE_TO)
+        } else {
+            null
+        }
         setContent {
             EcoScanTheme {
                 EcoScanApp(initialDeepLinkRoute = initialDeepLinkRoute)
