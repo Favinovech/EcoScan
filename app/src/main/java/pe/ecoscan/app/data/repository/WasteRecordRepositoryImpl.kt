@@ -51,22 +51,22 @@ class WasteRecordRepositoryImpl @Inject constructor(
             }
             .map { entities -> entities.map { it.toDomain() } }
 
-    // Lo usa el flujo de escaneo (ScanViewModel). Sin sesión iniciada no se guarda nada.
-    suspend fun insert(record: WasteRecord) {
+    // Lo usa RegisterScanUseCase (HU10). Sin sesión iniciada falla y no se guarda nada.
+    override suspend fun insertWasteRecord(record: WasteRecord): Result<String> =
         withContext(dispatcherProvider.io) {
             val uid = authRepository.currentUser.first()?.uid
-            if (uid != null) {
-                val entity = record.toEntity().copy(
-                    userId = uid,
-                    syncId = UUID.randomUUID().toString(),
-                    isSynced = false,
-                    updatedAt = System.currentTimeMillis()
-                )
-                dao.insert(entity)
-                syncScheduler.enqueuePendingSync()
-            }
+                ?: return@withContext Result.failure(IllegalStateException("Sin sesión iniciada"))
+            val syncId = UUID.randomUUID().toString()
+            val entity = record.toEntity().copy(
+                userId = uid,
+                syncId = syncId,
+                isSynced = false,
+                updatedAt = System.currentTimeMillis()
+            )
+            dao.insert(entity)
+            syncScheduler.enqueuePendingSync()
+            Result.success(syncId)
         }
-    }
 
     override suspend fun updateWasteRecord(record: WasteRecord): Result<Unit> =
         withContext(dispatcherProvider.io) {

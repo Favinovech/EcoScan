@@ -14,7 +14,7 @@ import pe.ecoscan.app.domain.repository.WasteRecordRepository
 class UpdateWasteRecordUseCaseTest {
 
     private val repository = mockk<WasteRecordRepository>()
-    private val useCase = UpdateWasteRecordUseCase(repository)
+    private val useCase = UpdateWasteRecordUseCase(repository, CalculateScanPointsUseCase())
     private val record = WasteRecord("7", WasteCategory.PLASTIC, 1.0, 15, recordedAt = 1_000L)
 
     @Test
