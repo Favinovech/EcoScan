@@ -9,11 +9,14 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import pe.ecoscan.app.presentation.auth.LoginRoute
 import pe.ecoscan.app.presentation.dashboard.DashboardRoute
+import pe.ecoscan.app.presentation.ecopoints.MyEcoPointsRoute
 import pe.ecoscan.app.presentation.history.HistoryRoute
 import pe.ecoscan.app.presentation.map.MapRoute
 import pe.ecoscan.app.presentation.product.ProductDetailRoute
 import pe.ecoscan.app.presentation.profile.ProfileRoute
+import pe.ecoscan.app.presentation.redemption.RedemptionQrRoute
 import pe.ecoscan.app.presentation.report_form.ReportFormRoute
+import pe.ecoscan.app.presentation.rewards.RewardsRoute
 import pe.ecoscan.app.presentation.scan.ScanRoute
 import pe.ecoscan.app.presentation.ecobot.EcoBotRoute
 
@@ -21,6 +24,11 @@ private const val PRODUCT_BARCODE_ARG = "barcode"
 private const val PRODUCT_DETAIL_ROUTE = "product/{$PRODUCT_BARCODE_ARG}"
 
 fun productDetailRoute(barcode: String) = "product/$barcode"
+
+private const val REDEMPTION_TRANSACTION_ARG = "transactionId"
+private const val REDEMPTION_QR_ROUTE = "redemption_qr/{$REDEMPTION_TRANSACTION_ARG}"
+
+fun redemptionQrRoute(transactionId: String) = "redemption_qr/$transactionId"
 
 @Composable
 fun EcoScanNavHost(
@@ -75,10 +83,37 @@ fun EcoScanNavHost(
                 onNavigateBack = { navController.popBackStack() }
             )
         }
+        composable("ecopoints") {
+            MyEcoPointsRoute(
+                onNavigateBack = { navController.popBackStack() },
+                onNavigateToRewards = { navController.navigate("rewards") }
+            )
+        }
+        composable("rewards") {
+            RewardsRoute(
+                onNavigateBack = { navController.popBackStack() },
+                onNavigateToQr = { transactionId ->
+                    navController.navigate(redemptionQrRoute(transactionId))
+                }
+            )
+        }
+        composable(
+            route = REDEMPTION_QR_ROUTE,
+            arguments = listOf(navArgument(REDEMPTION_TRANSACTION_ARG) { type = NavType.StringType })
+        ) { backStackEntry ->
+            val transactionId = backStackEntry.arguments?.getString(REDEMPTION_TRANSACTION_ARG).orEmpty()
+            RedemptionQrRoute(
+                transactionId = transactionId,
+                onNavigateBack = { navController.popBackStack() }
+            )
+        }
         composable(EcoScanDestination.History.route) {
             HistoryRoute(
                 onNavigateToDashboard = {
                     navController.navigate("dashboard")
+                },
+                onNavigateToMyEcoPoints = {
+                    navController.navigate("ecopoints")
                 }
             )
         }
@@ -91,6 +126,9 @@ fun EcoScanNavHost(
                     navController.navigate("login") {
                         popUpTo(navController.graph.id) { inclusive = true }
                     }
+                },
+                onNavigateToMyEcoPoints = {
+                    navController.navigate("ecopoints")
                 }
             )
         }

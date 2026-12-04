@@ -1,6 +1,7 @@
 package pe.ecoscan.app.data.remote.dto
 
 import com.google.firebase.firestore.DocumentId
+import com.google.firebase.firestore.PropertyName
 import com.google.firebase.firestore.ServerTimestamp
 import pe.ecoscan.app.domain.model.CommunityReport
 import pe.ecoscan.app.domain.model.ReportType
@@ -19,6 +20,12 @@ data class CommunityReportDto(
     val reportType: String = ReportType.NEW_POINT.name,
     val confirmVotes: Int = 0,
     val rejectVotes: Int = 0,
+    // Sin esta anotación, Firestore trata el getter Kotlin "isApproved()" como un booleano
+    // estilo Java bean y le quita el prefijo "is" al serializar, guardando el campo como
+    // "approved" en vez de "isApproved" (el que sí usa voteReport con la clave literal).
+    // Al ser "val" no hay setter que anotar: al leer, Firestore cae al campo de todos modos
+    // (que ya se llama "isApproved" en el bytecode), así que esto alcanza para ambos lados.
+    @get:PropertyName("isApproved")
     val isApproved: Boolean = false,
     val votedUserIds: List<String> = emptyList(), // Control de un voto por usuario
     @ServerTimestamp

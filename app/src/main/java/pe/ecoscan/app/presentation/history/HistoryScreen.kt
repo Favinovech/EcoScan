@@ -1,5 +1,6 @@
 package pe.ecoscan.app.presentation.history
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -56,6 +57,7 @@ import pe.ecoscan.app.domain.model.WasteRecord
 @Composable
 fun HistoryRoute(
     onNavigateToDashboard: () -> Unit = {},
+    onNavigateToMyEcoPoints: () -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: HistoryViewModel = hiltViewModel()
 ) {
@@ -73,6 +75,7 @@ fun HistoryRoute(
         uiState = uiState,
         snackbarHostState = snackbarHostState,
         onNavigateToDashboard = onNavigateToDashboard,
+        onNavigateToMyEcoPoints = onNavigateToMyEcoPoints,
         onCategorySelected = viewModel::onCategorySelected,
         onDatePresetSelected = viewModel::onDatePresetSelected,
         onCustomDateRangeSelected = viewModel::onCustomDateRangeSelected,
@@ -93,6 +96,7 @@ fun HistoryScreen(
     modifier: Modifier = Modifier,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
     onNavigateToDashboard: () -> Unit = {},
+    onNavigateToMyEcoPoints: () -> Unit = {},
     onCategorySelected: (WasteCategory?) -> Unit = {},
     onDatePresetSelected: (DatePreset) -> Unit = {},
     onCustomDateRangeSelected: (Long, Long?) -> Unit = { _, _ -> },
@@ -133,6 +137,7 @@ fun HistoryScreen(
 
             else -> HistoryContent(
                 uiState = uiState,
+                onNavigateToMyEcoPoints = onNavigateToMyEcoPoints,
                 onCategorySelected = onCategorySelected,
                 onDatePresetSelected = onDatePresetSelected,
                 onCustomRangeClick = { showDateRangeDialog = true },
@@ -175,6 +180,7 @@ fun HistoryScreen(
 @Composable
 private fun HistoryContent(
     uiState: HistoryUiState,
+    onNavigateToMyEcoPoints: () -> Unit,
     onCategorySelected: (WasteCategory?) -> Unit,
     onDatePresetSelected: (DatePreset) -> Unit,
     onCustomRangeClick: () -> Unit,
@@ -189,7 +195,7 @@ private fun HistoryContent(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
-            EcoScanCard {
+            EcoScanCard(modifier = Modifier.clickable(onClick = onNavigateToMyEcoPoints)) {
                 Text(
                     text = stringResource(R.string.history_points_label),
                     style = MaterialTheme.typography.labelLarge,

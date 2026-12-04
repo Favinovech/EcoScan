@@ -22,11 +22,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import pe.ecoscan.app.core.common.DispatcherProvider
+import pe.ecoscan.app.domain.model.EcoPointsSummary
 import pe.ecoscan.app.domain.model.WasteCategory
 import pe.ecoscan.app.domain.model.WasteRecord
 import pe.ecoscan.app.domain.usecase.DeleteWasteRecordUseCase
 import pe.ecoscan.app.domain.usecase.FilterWasteRecordsUseCase
-import pe.ecoscan.app.domain.usecase.GetTotalPointsUseCase
+import pe.ecoscan.app.domain.usecase.GetEcoPointsSummaryUseCase
 import pe.ecoscan.app.domain.usecase.GetWasteRecordsUseCase
 import pe.ecoscan.app.domain.usecase.UpdateWasteRecordUseCase
 
@@ -45,14 +46,17 @@ class HistoryViewModelTest {
     private val glass = WasteRecord("2", WasteCategory.GLASS, weightKg = 5.0, points = 30, recordedAt = 0L)
     private val records = listOf(plastic, glass)
 
-    private val getTotalPointsUseCase = mockk<GetTotalPointsUseCase>()
+    private val getEcoPointsSummaryUseCase = mockk<GetEcoPointsSummaryUseCase>()
     private val updateWasteRecordUseCase = mockk<UpdateWasteRecordUseCase>()
     private val deleteWasteRecordUseCase = mockk<DeleteWasteRecordUseCase>()
 
     @Before
     fun setUp() {
         Dispatchers.setMain(testDispatcher)
-        every { getTotalPointsUseCase(any()) } returns 55
+        // Mismo valor que antes devolvía getTotalPointsUseCase(any()), para no cambiar las
+        // aserciones existentes; ahora representa el saldo real (GetEcoPointsSummaryUseCase).
+        every { getEcoPointsSummaryUseCase() } returns
+            flowOf(EcoPointsSummary(scanPoints = 55, reportPoints = 0, redeemedPoints = 0))
     }
 
     @After
@@ -63,7 +67,7 @@ class HistoryViewModelTest {
     private fun createViewModel(getWasteRecordsUseCase: GetWasteRecordsUseCase): HistoryViewModel =
         HistoryViewModel(
             getWasteRecordsUseCase = getWasteRecordsUseCase,
-            getTotalPointsUseCase = getTotalPointsUseCase,
+            getEcoPointsSummaryUseCase = getEcoPointsSummaryUseCase,
             filterWasteRecordsUseCase = FilterWasteRecordsUseCase(),
             updateWasteRecordUseCase = updateWasteRecordUseCase,
             deleteWasteRecordUseCase = deleteWasteRecordUseCase,

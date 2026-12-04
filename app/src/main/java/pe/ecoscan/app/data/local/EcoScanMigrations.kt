@@ -88,3 +88,19 @@ val MIGRATION_5_6 = object : Migration(5, 6) {
         )
     }
 }
+
+// Versión 6 -> 7: agrega la tabla de huellas perceptuales anti-duplicados (HU10 parte 1).
+val MIGRATION_6_7 = object : Migration(6, 7) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `scan_fingerprints` (" +
+                    "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                    "`uid` TEXT NOT NULL, " +
+                    "`hash` INTEGER NOT NULL, " +
+                    "`recordedAt` INTEGER NOT NULL, " +
+                    "`syncId` TEXT NOT NULL)"
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_scan_fingerprints_uid` ON `scan_fingerprints` (`uid`)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_scan_fingerprints_syncId` ON `scan_fingerprints` (`syncId`)")
+    }
+}

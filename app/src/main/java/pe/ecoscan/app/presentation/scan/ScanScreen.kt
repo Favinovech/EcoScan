@@ -95,6 +95,22 @@ fun ScanRoute(
         }
     }
 
+    val duplicateScanWarningText = stringResource(R.string.scan_duplicate_warning)
+    LaunchedEffect(uiState.duplicateScanWarning) {
+        if (uiState.duplicateScanWarning) {
+            snackbarHostState.showSnackbar(duplicateScanWarningText)
+            viewModel.clearDuplicateWarning()
+        }
+    }
+
+    val saveErrorWarningText = stringResource(R.string.scan_save_error)
+    LaunchedEffect(uiState.saveErrorWarning) {
+        if (uiState.saveErrorWarning) {
+            snackbarHostState.showSnackbar(saveErrorWarningText)
+            viewModel.clearSaveErrorWarning()
+        }
+    }
+
     ScanScreen(
         uiState = uiState,
         snackbarHostState = snackbarHostState,

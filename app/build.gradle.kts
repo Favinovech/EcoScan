@@ -161,5 +161,8 @@ dependencies {
 
     // DataStore (HU09, parte 2): preferencias de sonido/vibración de las notificaciones
     implementation(libs.androidx.datastore.preferences)
+
+    // ZXing (HU10 parte 3): genera el código QR del canje de recompensas
+    implementation(libs.zxing.core)
 }
 

@@ -12,18 +12,18 @@ import kotlinx.coroutines.launch
 import java.io.FileNotFoundException
 import pe.ecoscan.app.core.common.DefaultDispatcherProvider
 import pe.ecoscan.app.core.common.DispatcherProvider
-import pe.ecoscan.app.data.repository.WasteRecordRepositoryImpl
 import pe.ecoscan.app.data.scanner.BarcodeDetector
 import pe.ecoscan.app.domain.model.WasteCategory
 import pe.ecoscan.app.domain.model.WasteDisposalInfo
-import pe.ecoscan.app.domain.model.WasteRecord
 import pe.ecoscan.app.domain.usecase.ClassifyWasteUseCase
+import pe.ecoscan.app.domain.usecase.RegisterScanResult
+import pe.ecoscan.app.domain.usecase.RegisterScanUseCase
 import javax.inject.Inject
 
 @HiltViewModel
 class ScanViewModel @Inject constructor(
     private val classifyWasteUseCase: ClassifyWasteUseCase,
-    private val wasteRecordRepository: WasteRecordRepositoryImpl,
+    private val registerScanUseCase: RegisterScanUseCase,
     private val dispatcherProvider: DispatcherProvider,
     private val barcodeDetector: BarcodeDetector = BarcodeDetector(DefaultDispatcherProvider())
 ) : ViewModel() {
@@ -92,22 +92,31 @@ class ScanViewModel @Inject constructor(
     }
 
     fun saveToHistory() {
+        val bitmap = _uiState.value.capturedBitmap ?: return
         val category = _uiState.value.selectedCategory ?: return
         val weight = _uiState.value.estimatedWeightKg
-        val points = (WasteDisposalInfo.getDefaultPoints(category) * weight).toInt().coerceAtLeast(1)
 
         viewModelScope.launch(dispatcherProvider.main) {
             _uiState.update { it.copy(isSaving = true) }
-            val record = WasteRecord(
-                id = "0",
-                category = category,
-                weightKg = weight,
-                points = points,
-                recordedAt = System.currentTimeMillis()
-            )
-            wasteRecordRepository.insert(record)
-            _uiState.update { it.copy(isSaving = false, isSavedSuccess = true) }
+            when (registerScanUseCase(bitmap, category, weight)) {
+                is RegisterScanResult.Saved ->
+                    _uiState.update { it.copy(isSaving = false, isSavedSuccess = true) }
+                is RegisterScanResult.Duplicate ->
+                    _uiState.update { it.copy(isSaving = false, duplicateScanWarning = true) }
+                is RegisterScanResult.Error ->
+                    _uiState.update { it.copy(isSaving = false, saveErrorWarning = true) }
+                is RegisterScanResult.NoSession ->
+                    _uiState.update { it.copy(isSaving = false) }
+            }
         }
+    }
+
+    fun clearDuplicateWarning() {
+        _uiState.update { it.copy(duplicateScanWarning = false) }
+    }
+
+    fun clearSaveErrorWarning() {
+        _uiState.update { it.copy(saveErrorWarning = false) }
     }
 
     fun resetScan() {
