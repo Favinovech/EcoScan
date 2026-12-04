@@ -54,4 +54,41 @@ class RecyclingStreakTest {
         )
         assertEquals(2, longestRecyclingStreakDays(millis))
     }
+
+    @Test
+    fun `racha actual sin registros es cero`() {
+        val now = limaMillis(2026, 1, 10)
+        assertEquals(0, currentRecyclingStreakDays(emptyList(), now))
+    }
+
+    @Test
+    fun `racha actual que termina hoy cuenta hasta hoy`() {
+        val now = limaMillis(2026, 1, 10)
+        val millis = listOf(limaMillis(2026, 1, 8), limaMillis(2026, 1, 9), limaMillis(2026, 1, 10))
+        assertEquals(3, currentRecyclingStreakDays(millis, now))
+    }
+
+    @Test
+    fun `racha actual que termina ayer sigue viva`() {
+        val now = limaMillis(2026, 1, 10)
+        val millis = listOf(limaMillis(2026, 1, 8), limaMillis(2026, 1, 9))
+        assertEquals(2, currentRecyclingStreakDays(millis, now))
+    }
+
+    @Test
+    fun `racha actual se corta si el ultimo registro es de antes de ayer`() {
+        val now = limaMillis(2026, 1, 10)
+        val millis = listOf(limaMillis(2026, 1, 7), limaMillis(2026, 1, 8))
+        assertEquals(0, currentRecyclingStreakDays(millis, now))
+    }
+
+    @Test
+    fun `racha actual con 23h30 y 00h30 en Lima cuenta dias distintos`() {
+        val now = limaMillis(2026, 1, 2, hour = 1)
+        val millis = listOf(
+            limaMillis(2026, 1, 1, hour = 23, minute = 30),
+            limaMillis(2026, 1, 2, hour = 0, minute = 30)
+        )
+        assertEquals(2, currentRecyclingStreakDays(millis, now))
+    }
 }

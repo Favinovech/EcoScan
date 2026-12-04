@@ -93,7 +93,11 @@
     <string name="history_delete_message_format">Se eliminará el registro de %1$s del %2$s (%3$s kg). Esta acción no se puede deshacer.</string>
     <string name="history_delete_confirm">Eliminar</string>
 
+    <string name="history_recommendations_card_title">Meta de la semana</string>
+    <string name="history_recommendations_card_subtitle">Mira tu progreso y consejos para ti</string>
+
     <string name="profile_my_ecopoints">Mis EcoPuntos</string>
+    <string name="profile_recommendations">Recomendaciones</string>
 
     <string name="ecopoints_title">Mis EcoPuntos</string>
     <string name="ecopoints_balance_label">Saldo disponible</string>
@@ -206,4 +210,95 @@
     <string name="ecobot_clear_confirm">Borrar</string>
     <string name="ecobot_local_reply">Respuesta guardada en el teléfono (sin conexión con la IA)</string>
     <string name="ecobot_thinking">EcoBot está escribiendo…</string>
+
+    <string name="recommendations_title">Recomendaciones</string>
+    <string name="recommendations_empty_message">Aún no tienes suficiente historial para generar recomendaciones</string>
+    <string name="recommendations_empty_action">Escanear ahora</string>
+
+    <string name="recommendations_goal_card_title">Tu meta de esta semana</string>
+    <string name="recommendations_goal_progress_format">%1$s de %2$s kg</string>
+    <string name="recommendations_goal_explanation_no_pace">Tu meta se ajustará a tu ritmo apenas tengas 2 semanas completas con registros.</string>
+    <string name="recommendations_goal_explanation_adjusting_format">Tu meta sube poco a poco con tu ritmo hasta llegar a tu meta del perfil de %1$d kg.</string>
+    <string name="recommendations_goal_explanation_reached_format">Tu ritmo ya alcanza tu meta del perfil de %1$d kg.</string>
+
+    <string name="recommendations_material_card_title">Lo que más reciclas</string>
+    <string name="recommendations_material_share_format">%1$s%% de tu reciclaje reciente</string>
+    <string name="recommendations_material_forecast_format">Pronóstico: %1$s kg la próxima semana</string>
+    <string name="recommendations_material_tips_title">Consejos para reducirlo</string>
+    <string name="recommendations_material_insufficient_format">Registra al menos 3 residuos en los últimos 90 días para predecir qué material reciclas más. Llevas %1$d.</string>
+
+    <string name="recommendations_point_card_title">Punto de acopio recomendado</string>
+    <string name="recommendations_point_hours_open_now_format">Abierto ahora · cierra a las %1$s</string>
+    <string name="recommendations_point_hours_open_always">Abierto las 24 horas</string>
+    <string name="recommendations_point_hours_opens_later_format">Abre hoy a las %1$s</string>
+    <string name="recommendations_point_hours_closed_format">Abre el %1$s a las %2$s</string>
+    <string name="recommendations_point_hours_unknown">Horario no disponible</string>
+    <string name="recommendations_point_accepts_material_format">Recibe %1$s</string>
+    <string name="recommendations_point_offline_note">Datos guardados, sin conexión</string>
+    <string name="recommendations_point_alternatives_title">Otras opciones cerca</string>
+    <string name="recommendations_point_location_unavailable">Activa tu ubicación para ver el punto de acopio más conveniente</string>
+    <string name="recommendations_point_none_nearby">No encontramos puntos de acopio cerca de ti</string>
+
+    <string name="recommendations_actions_title">Acciones para ti</string>
+    <string name="recommendations_action_button_scan">Escanear</string>
+    <string name="recommendations_action_button_ecopoints">Ver EcoPuntos</string>
+    <string name="recommendations_action_button_profile">Ir al perfil</string>
+
+    <plurals name="recommendations_action_goal_behind_format">
+        <item quantity="one">Te faltan %1$s kg para tu meta de la semana. Queda %2$d día.</item>
+        <item quantity="other">Te faltan %1$s kg para tu meta de la semana. Quedan %2$d días.</item>
+    </plurals>
+    <plurals name="recommendations_action_streak_at_risk_format">
+        <item quantity="one">Llevas %1$d día reciclando seguido. ¡No dejes que se corte hoy!</item>
+        <item quantity="other">Llevas %1$d días reciclando seguido. ¡No dejes que se corte hoy!</item>
+    </plurals>
+    <string name="recommendations_action_visit_point">Tu punto de acopio recomendado está abierto ahora y recibe lo que más reciclas. Llévalo antes de que cierre.</string>
+    <string name="recommendations_action_badge_close_format">Estás a %1$d de %2$d para desbloquear la insignia «%3$s».</string>
+    <string name="recommendations_action_level_close_format">Te faltan %1$d EcoPuntos para subir a nivel %2$s.</string>
+    <string name="recommendations_action_reduce_material_format">Reduce tu %1$s: %2$s</string>
+    <string name="recommendations_action_try_other_category_format">Prueba reciclar %1$s: suma %2$d EcoPuntos por kg.</string>
+    <string name="recommendations_action_goal_reached">¡Lograste tu meta de la semana!</string>
+    <string name="recommendations_action_goal_reached_raise_format">¡Lograste tu meta de la semana! Tu ritmo ya alcanza tu meta del perfil de %1$d kg: considera subirla.</string>
+    <string name="recommendations_action_first_scan">Escanea tu primer residuo para empezar a recibir recomendaciones.</string>
+
+    <string-array name="recommendations_point_day_names">
+        <item>lunes</item>
+        <item>martes</item>
+        <item>miércoles</item>
+        <item>jueves</item>
+        <item>viernes</item>
+        <item>sábado</item>
+        <item>domingo</item>
+    </string-array>
+
+    <string-array name="waste_category_tips_plastic">
+        <item>Prefiere envases retornables o reutilizables en vez de desechables.</item>
+        <item>Lleva tu propia bolsa o botella reutilizable para evitar plásticos de un solo uso.</item>
+        <item>Compra productos a granel para reducir el empaque plástico.</item>
+    </string-array>
+    <string-array name="waste_category_tips_glass">
+        <item>Reutiliza frascos y botellas de vidrio para guardar alimentos.</item>
+        <item>Elige envases retornables cuando compres bebidas.</item>
+        <item>Dona los frascos de vidrio que ya no uses en vez de desecharlos.</item>
+    </string-array>
+    <string-array name="waste_category_tips_paper">
+        <item>Usa ambas caras de la hoja antes de reciclarla.</item>
+        <item>Prefiere facturas y comunicaciones digitales en vez de impresas.</item>
+        <item>Reutiliza cajas de cartón para guardar o enviar cosas.</item>
+    </string-array>
+    <string-array name="waste_category_tips_metal">
+        <item>Evita las latas desechables comprando bebidas en envases grandes.</item>
+        <item>Reutiliza frascos y recipientes metálicos antes de desecharlos.</item>
+        <item>Revisa que las latas estén vacías y enjuagadas antes de reciclarlas.</item>
+    </string-array>
+    <string-array name="waste_category_tips_organic">
+        <item>Haz compost con tus restos de comida en casa.</item>
+        <item>Planifica tus compras para evitar que se dañen los alimentos.</item>
+        <item>Congela las porciones que no vayas a consumir de inmediato.</item>
+    </string-array>
+    <string-array name="waste_category_tips_hazardous">
+        <item>Lleva pilas y baterías usadas a un punto de acopio especializado.</item>
+        <item>No mezcles residuos peligrosos con el resto de tu basura.</item>
+        <item>Compra solo la cantidad de productos químicos que vayas a usar.</item>
+    </string-array>
 </resources>
