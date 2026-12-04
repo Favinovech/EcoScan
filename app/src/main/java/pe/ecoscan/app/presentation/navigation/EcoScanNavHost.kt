@@ -97,6 +97,12 @@ fun EcoScanNavHost(
                     navController.navigate(EcoScanDestination.Scan.route) {
                         popUpTo(EcoScanDestination.Scan.route) { inclusive = true }
                     }
+                },
+                onNavigateToMyEcoPoints = {
+                    navController.navigate("ecopoints")
+                },
+                onNavigateToProfile = {
+                    navController.navigate(EcoScanDestination.Profile.route)
                 }
             )
         }

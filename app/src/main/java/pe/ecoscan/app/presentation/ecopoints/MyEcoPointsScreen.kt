@@ -220,8 +220,9 @@ private fun BadgeCard(badge: Badge, modifier: Modifier = Modifier) {
     }
 }
 
+// internal: la reutiliza RecommendedActionsCard (HU13) para no duplicar el mapeo de nivel a texto.
 @Composable
-private fun EcoPointsLevel.toDisplayName(): String = stringResource(
+internal fun EcoPointsLevel.toDisplayName(): String = stringResource(
     when (this) {
         EcoPointsLevel.SEED -> R.string.ecopoints_level_seed
         EcoPointsLevel.SPROUT -> R.string.ecopoints_level_sprout
@@ -231,8 +232,9 @@ private fun EcoPointsLevel.toDisplayName(): String = stringResource(
     }
 )
 
+// internal: la reutiliza RecommendedActionsCard (HU13) para no duplicar el mapeo de insignia a texto.
 @Composable
-private fun BadgeId.toTitle(): String = stringResource(
+internal fun BadgeId.toTitle(): String = stringResource(
     when (this) {
         BadgeId.FIRST_STEP -> R.string.ecopoints_badge_first_step_name
         BadgeId.CONSISTENT -> R.string.ecopoints_badge_consistent_name
@@ -249,7 +251,7 @@ private fun BadgeId.toTitle(): String = stringResource(
 )
 
 @Composable
-private fun BadgeId.toDescription(): String = stringResource(
+internal fun BadgeId.toDescription(): String = stringResource(
     when (this) {
         BadgeId.FIRST_STEP -> R.string.ecopoints_badge_first_step_description
         BadgeId.CONSISTENT -> R.string.ecopoints_badge_consistent_description

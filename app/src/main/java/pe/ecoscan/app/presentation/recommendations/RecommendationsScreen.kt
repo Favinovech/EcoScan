@@ -41,6 +41,7 @@ import pe.ecoscan.app.core.designsystem.theme.EcoScanTheme
 import pe.ecoscan.app.domain.model.CollectionPoint
 import pe.ecoscan.app.domain.model.HabitInsights
 import pe.ecoscan.app.domain.model.MaterialPrediction
+import pe.ecoscan.app.domain.model.RecommendedAction
 import pe.ecoscan.app.domain.model.WasteCategory
 import pe.ecoscan.app.domain.model.WeeklyGoalInsight
 import pe.ecoscan.app.presentation.common.openDirections
@@ -50,6 +51,8 @@ import pe.ecoscan.app.presentation.history.toDisplayName
 fun RecommendationsRoute(
     onNavigateBack: () -> Unit,
     onNavigateToScan: () -> Unit,
+    onNavigateToMyEcoPoints: () -> Unit,
+    onNavigateToProfile: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: RecommendationsViewModel = hiltViewModel()
 ) {
@@ -66,6 +69,8 @@ fun RecommendationsRoute(
         uiState = uiState,
         onNavigateBack = onNavigateBack,
         onNavigateToScan = onNavigateToScan,
+        onNavigateToMyEcoPoints = onNavigateToMyEcoPoints,
+        onNavigateToProfile = onNavigateToProfile,
         onDirectionsClick = { point -> context.openDirections(point) },
         onRequestLocationPermission = {
             permissionLauncher.launch(
@@ -83,6 +88,8 @@ fun RecommendationsScreen(
     modifier: Modifier = Modifier,
     onNavigateBack: () -> Unit = {},
     onNavigateToScan: () -> Unit = {},
+    onNavigateToMyEcoPoints: () -> Unit = {},
+    onNavigateToProfile: () -> Unit = {},
     onDirectionsClick: (CollectionPoint) -> Unit = {},
     onRequestLocationPermission: () -> Unit = {},
     onRetryRecommendedPoint: () -> Unit = {}
@@ -110,6 +117,10 @@ fun RecommendationsScreen(
             else -> RecommendationsContent(
                 insights = insights,
                 recommendedPointState = uiState.recommendedPointState,
+                recommendedActions = uiState.recommendedActions,
+                onNavigateToScan = onNavigateToScan,
+                onNavigateToMyEcoPoints = onNavigateToMyEcoPoints,
+                onNavigateToProfile = onNavigateToProfile,
                 onDirectionsClick = onDirectionsClick,
                 onRequestLocationPermission = onRequestLocationPermission,
                 onRetryRecommendedPoint = onRetryRecommendedPoint,
@@ -123,6 +134,10 @@ fun RecommendationsScreen(
 private fun RecommendationsContent(
     insights: HabitInsights,
     recommendedPointState: RecommendedCollectionPointUiState,
+    recommendedActions: List<RecommendedAction>,
+    onNavigateToScan: () -> Unit,
+    onNavigateToMyEcoPoints: () -> Unit,
+    onNavigateToProfile: () -> Unit,
     onDirectionsClick: (CollectionPoint) -> Unit,
     onRequestLocationPermission: () -> Unit,
     onRetryRecommendedPoint: () -> Unit,
@@ -133,6 +148,17 @@ private fun RecommendationsContent(
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        if (recommendedActions.isNotEmpty()) {
+            item {
+                RecommendedActionsCard(
+                    actions = recommendedActions,
+                    onNavigateToScan = onNavigateToScan,
+                    onDirectionsClick = onDirectionsClick,
+                    onNavigateToMyEcoPoints = onNavigateToMyEcoPoints,
+                    onNavigateToProfile = onNavigateToProfile
+                )
+            }
+        }
         item { WeeklyGoalCard(goal = insights.weeklyGoal) }
         item { MaterialPredictionCard(prediction = insights.materialPrediction) }
         item {
@@ -246,7 +272,7 @@ private fun MaterialPredictionCard(prediction: MaterialPrediction, modifier: Mod
     }
 }
 
-private fun formatKg(kg: Double): String = String.format("%.1f", kg)
+internal fun formatKg(kg: Double): String = String.format("%.1f", kg)
 
 private fun formatPercentage(share: Float): String = String.format("%.0f", share * 100)
 
@@ -259,7 +285,7 @@ internal fun WasteCategory.toAccentColor(): Color = when (this) {
     WasteCategory.HAZARDOUS -> Color(0xFFE53935)
 }
 
-private fun WasteCategory.toTipsArrayRes(): Int = when (this) {
+internal fun WasteCategory.toTipsArrayRes(): Int = when (this) {
     WasteCategory.PLASTIC -> R.array.waste_category_tips_plastic
     WasteCategory.GLASS -> R.array.waste_category_tips_glass
     WasteCategory.PAPER -> R.array.waste_category_tips_paper
