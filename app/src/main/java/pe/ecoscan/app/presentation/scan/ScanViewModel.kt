@@ -103,6 +103,8 @@ class ScanViewModel @Inject constructor(
                     _uiState.update { it.copy(isSaving = false, isSavedSuccess = true) }
                 is RegisterScanResult.Duplicate ->
                     _uiState.update { it.copy(isSaving = false, duplicateScanWarning = true) }
+                is RegisterScanResult.Error ->
+                    _uiState.update { it.copy(isSaving = false, saveErrorWarning = true) }
                 is RegisterScanResult.NoSession ->
                     _uiState.update { it.copy(isSaving = false) }
             }
@@ -111,6 +113,10 @@ class ScanViewModel @Inject constructor(
 
     fun clearDuplicateWarning() {
         _uiState.update { it.copy(duplicateScanWarning = false) }
+    }
+
+    fun clearSaveErrorWarning() {
+        _uiState.update { it.copy(saveErrorWarning = false) }
     }
 
     fun resetScan() {

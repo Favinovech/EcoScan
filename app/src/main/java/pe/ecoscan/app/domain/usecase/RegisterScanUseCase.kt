@@ -16,6 +16,7 @@ sealed interface RegisterScanResult {
     data class Saved(val record: WasteRecord) : RegisterScanResult
     data object Duplicate : RegisterScanResult
     data object NoSession : RegisterScanResult
+    data object Error : RegisterScanResult
 }
 
 // Orquesta el guardado de un escaneo válido (HU10 parte 1): calcula la huella de la foto,
@@ -49,7 +50,7 @@ class RegisterScanUseCase @Inject constructor(
             recordedAt = nowMillis
         )
         val syncId = wasteRecordRepository.insertWasteRecord(record).getOrElse {
-            return RegisterScanResult.NoSession
+            return RegisterScanResult.Error
         }
 
         scanFingerprintRepository.saveFingerprint(

@@ -146,6 +146,22 @@ class ScanViewModelTest {
     }
 
     @Test
+    fun `si no se pudo guardar el registro muestra el aviso de error`() = runTest(testDispatcher) {
+        val bitmap = mockk<Bitmap>(relaxed = true)
+        captureAndClassify(bitmap, WasteCategory.PLASTIC)
+        coEvery { registerScanUseCase(bitmap, WasteCategory.PLASTIC, any(), any()) } returns RegisterScanResult.Error
+
+        viewModel.saveToHistory()
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        val state = viewModel.uiState.value
+        assertTrue(state.saveErrorWarning)
+        assertFalse(state.isSavedSuccess)
+        assertFalse(state.duplicateScanWarning)
+        assertFalse(state.isSaving)
+    }
+
+    @Test
     fun `un escaneo nuevo se guarda`() = runTest(testDispatcher) {
         val bitmap = mockk<Bitmap>(relaxed = true)
         captureAndClassify(bitmap, WasteCategory.PLASTIC)

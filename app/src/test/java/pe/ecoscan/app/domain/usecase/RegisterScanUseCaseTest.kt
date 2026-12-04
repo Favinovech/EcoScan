@@ -77,4 +77,18 @@ class RegisterScanUseCaseTest {
             )
         }
     }
+
+    @Test
+    fun `si no se pudo guardar el registro no guarda la huella`() = runTest {
+        every { authRepository.currentUser } returns flowOf(User("uid-1", "ana@ecoscan.pe"))
+        coEvery { scanImageHasher.extractPixels(bitmap) } returns pixels
+        coEvery { checkDuplicateScan(pixels, any()) } returns DuplicateCheckResult(isDuplicate = false, hash = 42L)
+        coEvery { wasteRecordRepository.insertWasteRecord(any()) } returns
+            Result.failure(IllegalStateException("fallo de Room"))
+
+        val result = useCase(bitmap, WasteCategory.GLASS, 2.0)
+
+        assertTrue(result is RegisterScanResult.Error)
+        coVerify(exactly = 0) { fingerprintRepository.saveFingerprint(any()) }
+    }
 }

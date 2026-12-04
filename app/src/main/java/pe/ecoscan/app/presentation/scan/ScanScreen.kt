@@ -103,6 +103,14 @@ fun ScanRoute(
         }
     }
 
+    val saveErrorWarningText = stringResource(R.string.scan_save_error)
+    LaunchedEffect(uiState.saveErrorWarning) {
+        if (uiState.saveErrorWarning) {
+            snackbarHostState.showSnackbar(saveErrorWarningText)
+            viewModel.clearSaveErrorWarning()
+        }
+    }
+
     ScanScreen(
         uiState = uiState,
         snackbarHostState = snackbarHostState,
