@@ -30,9 +30,11 @@ import pe.ecoscan.app.domain.model.HabitInsights
 import pe.ecoscan.app.domain.model.MaterialPrediction
 import pe.ecoscan.app.domain.model.OpeningHoursStatus
 import pe.ecoscan.app.domain.model.RankedCollectionPoint
+import pe.ecoscan.app.domain.model.RecommendedAction
 import pe.ecoscan.app.domain.model.WasteCategory
 import pe.ecoscan.app.domain.model.WeeklyGoalInsight
 import pe.ecoscan.app.domain.usecase.GetHabitInsightsUseCase
+import pe.ecoscan.app.domain.usecase.GetRecommendedActionsUseCase
 import pe.ecoscan.app.domain.usecase.GetRecommendedCollectionPointUseCase
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -41,6 +43,7 @@ class RecommendationsViewModelTest {
     private val testDispatcher = StandardTestDispatcher()
     private val getHabitInsightsUseCase = mockk<GetHabitInsightsUseCase>()
     private val getRecommendedCollectionPointUseCase = mockk<GetRecommendedCollectionPointUseCase>()
+    private val getRecommendedActionsUseCase = mockk<GetRecommendedActionsUseCase>()
 
     private val insights = HabitInsights(
         weeklyGoal = WeeklyGoalInsight(
@@ -79,11 +82,16 @@ class RecommendationsViewModelTest {
         isStale = false
     )
 
-    private fun viewModel() = RecommendationsViewModel(getHabitInsightsUseCase, getRecommendedCollectionPointUseCase)
+    private fun viewModel() = RecommendationsViewModel(
+        getHabitInsightsUseCase,
+        getRecommendedCollectionPointUseCase,
+        getRecommendedActionsUseCase
+    )
 
     @Before
     fun setUp() {
         Dispatchers.setMain(testDispatcher)
+        every { getRecommendedActionsUseCase(any(), any()) } returns flowOf(emptyList())
     }
 
     @After
@@ -208,6 +216,46 @@ class RecommendationsViewModelTest {
             runCurrent()
             val retried = awaitItem()
             assertEquals(RecommendedCollectionPointUiState.Loaded(recommendedPoint), retried.recommendedPointState)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `recommendedActions se recalcula cuando llega el punto recomendado`() = runTest {
+        val actionWithoutPoint = listOf(RecommendedAction.FirstScan)
+        val actionWithPoint = listOf(
+            RecommendedAction.VisitCollectionPoint(
+                point = recommendedPoint.ranking.best.collectionPoint,
+                material = WasteCategory.PLASTIC
+            )
+        )
+
+        every { getHabitInsightsUseCase(any()) } returns flowOf(insights)
+        every { getRecommendedActionsUseCase(any(), any()) } answers {
+            if (firstArg<CollectionPointRecommendationResult?>() == null) {
+                flowOf(actionWithoutPoint)
+            } else {
+                flowOf(actionWithPoint)
+            }
+        }
+        coEvery { getRecommendedCollectionPointUseCase(any(), any()) } coAnswers {
+            delay(1_000)
+            recommendedPoint
+        }
+
+        viewModel().uiState.test {
+            awaitItem() // isLoading = true
+            val loaded = awaitItem() // insights listos, tarjeta en Loading
+            assertEquals(actionWithoutPoint, loaded.recommendedActions)
+
+            advanceTimeBy(1_000)
+            runCurrent()
+
+            // El punto recomendado (recommendedPointState) y las acciones (recommendedActionsFlow,
+            // que depende de él vía flatMapLatest) se actualizan en eventos separados: se agotan
+            // los emitidos hasta ahora y se toma el más reciente en vez de asumir uno solo.
+            val withPoint = expectMostRecentItem()
+            assertEquals(actionWithPoint, withPoint.recommendedActions)
             cancelAndIgnoreRemainingEvents()
         }
     }

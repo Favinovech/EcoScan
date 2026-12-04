@@ -239,6 +239,28 @@
     <string name="recommendations_point_location_unavailable">Activa tu ubicación para ver el punto de acopio más conveniente</string>
     <string name="recommendations_point_none_nearby">No encontramos puntos de acopio cerca de ti</string>
 
+    <string name="recommendations_actions_title">Acciones para ti</string>
+    <string name="recommendations_action_button_scan">Escanear</string>
+    <string name="recommendations_action_button_ecopoints">Ver EcoPuntos</string>
+    <string name="recommendations_action_button_profile">Ir al perfil</string>
+
+    <plurals name="recommendations_action_goal_behind_format">
+        <item quantity="one">Te faltan %1$s kg para tu meta de la semana. Queda %2$d día.</item>
+        <item quantity="other">Te faltan %1$s kg para tu meta de la semana. Quedan %2$d días.</item>
+    </plurals>
+    <plurals name="recommendations_action_streak_at_risk_format">
+        <item quantity="one">Llevas %1$d día reciclando seguido. ¡No dejes que se corte hoy!</item>
+        <item quantity="other">Llevas %1$d días reciclando seguido. ¡No dejes que se corte hoy!</item>
+    </plurals>
+    <string name="recommendations_action_visit_point">Tu punto de acopio recomendado está abierto ahora y recibe lo que más reciclas. Llévalo antes de que cierre.</string>
+    <string name="recommendations_action_badge_close_format">Estás a %1$d de %2$d para desbloquear la insignia «%3$s».</string>
+    <string name="recommendations_action_level_close_format">Te faltan %1$d EcoPuntos para subir a nivel %2$s.</string>
+    <string name="recommendations_action_reduce_material_format">Reduce tu %1$s: %2$s</string>
+    <string name="recommendations_action_try_other_category_format">Prueba reciclar %1$s: suma %2$d EcoPuntos por kg.</string>
+    <string name="recommendations_action_goal_reached">¡Lograste tu meta de la semana!</string>
+    <string name="recommendations_action_goal_reached_raise_format">¡Lograste tu meta de la semana! Tu ritmo ya alcanza tu meta del perfil de %1$d kg: considera subirla.</string>
+    <string name="recommendations_action_first_scan">Escanea tu primer residuo para empezar a recibir recomendaciones.</string>
+
     <string-array name="recommendations_point_day_names">
         <item>lunes</item>
         <item>martes</item>
