@@ -1,5 +1,8 @@
 package pe.ecoscan.app.presentation.recommendations
 
+import android.Manifest
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,6 +25,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
@@ -34,10 +38,12 @@ import pe.ecoscan.app.core.designsystem.component.EcoScanEmptyState
 import pe.ecoscan.app.core.designsystem.component.EcoScanLoading
 import pe.ecoscan.app.core.designsystem.component.EcoScanTopBar
 import pe.ecoscan.app.core.designsystem.theme.EcoScanTheme
+import pe.ecoscan.app.domain.model.CollectionPoint
 import pe.ecoscan.app.domain.model.HabitInsights
 import pe.ecoscan.app.domain.model.MaterialPrediction
 import pe.ecoscan.app.domain.model.WasteCategory
 import pe.ecoscan.app.domain.model.WeeklyGoalInsight
+import pe.ecoscan.app.presentation.common.openDirections
 import pe.ecoscan.app.presentation.history.toDisplayName
 
 @Composable
@@ -48,10 +54,25 @@ fun RecommendationsRoute(
     viewModel: RecommendationsViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+
+    val permissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestMultiplePermissions()
+    ) { result ->
+        if (result.values.any { it }) viewModel.loadRecommendedPoint()
+    }
+
     RecommendationsScreen(
         uiState = uiState,
         onNavigateBack = onNavigateBack,
         onNavigateToScan = onNavigateToScan,
+        onDirectionsClick = { point -> context.openDirections(point) },
+        onRequestLocationPermission = {
+            permissionLauncher.launch(
+                arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
+            )
+        },
+        onRetryRecommendedPoint = viewModel::loadRecommendedPoint,
         modifier = modifier
     )
 }
@@ -59,9 +80,12 @@ fun RecommendationsRoute(
 @Composable
 fun RecommendationsScreen(
     uiState: RecommendationsUiState,
+    modifier: Modifier = Modifier,
     onNavigateBack: () -> Unit = {},
     onNavigateToScan: () -> Unit = {},
-    modifier: Modifier = Modifier
+    onDirectionsClick: (CollectionPoint) -> Unit = {},
+    onRequestLocationPermission: () -> Unit = {},
+    onRetryRecommendedPoint: () -> Unit = {}
 ) {
     Scaffold(
         modifier = modifier,
@@ -85,6 +109,10 @@ fun RecommendationsScreen(
 
             else -> RecommendationsContent(
                 insights = insights,
+                recommendedPointState = uiState.recommendedPointState,
+                onDirectionsClick = onDirectionsClick,
+                onRequestLocationPermission = onRequestLocationPermission,
+                onRetryRecommendedPoint = onRetryRecommendedPoint,
                 modifier = Modifier.padding(paddingValues)
             )
         }
@@ -92,7 +120,14 @@ fun RecommendationsScreen(
 }
 
 @Composable
-private fun RecommendationsContent(insights: HabitInsights, modifier: Modifier = Modifier) {
+private fun RecommendationsContent(
+    insights: HabitInsights,
+    recommendedPointState: RecommendedCollectionPointUiState,
+    onDirectionsClick: (CollectionPoint) -> Unit,
+    onRequestLocationPermission: () -> Unit,
+    onRetryRecommendedPoint: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     LazyColumn(
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(16.dp),
@@ -100,6 +135,14 @@ private fun RecommendationsContent(insights: HabitInsights, modifier: Modifier =
     ) {
         item { WeeklyGoalCard(goal = insights.weeklyGoal) }
         item { MaterialPredictionCard(prediction = insights.materialPrediction) }
+        item {
+            RecommendedCollectionPointCard(
+                state = recommendedPointState,
+                onDirectionsClick = onDirectionsClick,
+                onRequestLocationPermission = onRequestLocationPermission,
+                onRetry = onRetryRecommendedPoint
+            )
+        }
     }
 }
 

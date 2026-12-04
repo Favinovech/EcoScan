@@ -79,10 +79,10 @@ import pe.ecoscan.app.core.designsystem.theme.EcoScanTheme
 import pe.ecoscan.app.domain.model.CollectionPoint
 import pe.ecoscan.app.domain.model.GeoPoint
 import pe.ecoscan.app.domain.model.WasteCategory
+import pe.ecoscan.app.presentation.common.openDirections
 import pe.ecoscan.app.presentation.history.toDisplayName
 
 private const val DEFAULT_ZOOM = 14f
-private const val GOOGLE_MAPS_PACKAGE = "com.google.android.apps.maps"
 
 @Suppress("DEPRECATION")
 @Composable
@@ -515,23 +515,6 @@ private fun Context.openAppSettings() {
         startActivity(intent)
     } catch (e: ActivityNotFoundException) {
         Toast.makeText(this, R.string.map_settings_unavailable, Toast.LENGTH_SHORT).show()
-    }
-}
-
-private fun Context.openDirections(point: CollectionPoint) {
-    val lat = point.location.latitude
-    val lon = point.location.longitude
-    val navigation = Intent(Intent.ACTION_VIEW, Uri.parse("google.navigation:q=$lat,$lon"))
-        .setPackage(GOOGLE_MAPS_PACKAGE)
-    val fallback = Intent(Intent.ACTION_VIEW, Uri.parse("geo:$lat,$lon?q=$lat,$lon"))
-    try {
-        startActivity(navigation)
-    } catch (e: ActivityNotFoundException) {
-        try {
-            startActivity(fallback)
-        } catch (e2: ActivityNotFoundException) {
-            Toast.makeText(this, R.string.map_no_maps_app, Toast.LENGTH_SHORT).show()
-        }
     }
 }
 
