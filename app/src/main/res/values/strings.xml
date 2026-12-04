@@ -48,6 +48,7 @@
     <string name="profile_sound_label">Sonido</string>
     <string name="profile_vibration_label">Vibración</string>
     <string name="profile_test_notification">Probar notificación (debug)</string>
+    <string name="profile_test_habit_alert">Probar alerta de hábitos (debug)</string>
     <string name="profile_notification_permission_denied">No recibirás alertas porque el permiso de notificaciones está desactivado.</string>
     <string name="profile_open_notification_settings">Abrir ajustes de notificaciones</string>
 
@@ -55,10 +56,17 @@
     <string name="notification_channel_vibration_only">Alertas solo con vibración</string>
     <string name="notification_channel_sound_only">Alertas solo con sonido</string>
     <string name="notification_channel_silent">Alertas silenciosas</string>
+    <string name="notification_channel_group_habits">Hábitos de reciclaje</string>
     <string name="notification_reminder_title">Recordatorio de recolección</string>
     <string name="notification_reminder_body">Hoy pasa la recolección en %1$s a las %2$s</string>
     <string name="notification_test_title">Notificación de prueba</string>
     <string name="notification_test_body">Así se ve una notificación con tus preferencias actuales</string>
+    <string name="notification_habit_drop_title">Estás reciclando menos que antes</string>
+    <string name="notification_habit_drop_body">Esta semana reciclaste %1$d días; tu ritmo era de %2$s. Escanea un residuo para retomar tu meta.</string>
+    <string name="notification_habit_inactivity_title">Hace %1$d días que no reciclas</string>
+    <string name="notification_habit_inactivity_body">Escanea un residuo hoy para retomar tu racha y tu meta de la semana.</string>
+    <string name="notification_habit_alert_test_title">Alerta de hábitos de prueba</string>
+    <string name="notification_habit_alert_test_body">Así se vería una alerta si bajara tu ritmo de reciclaje o dejaras de reciclar.</string>
 
     <string name="profile_photo_dialog_title">Foto de perfil</string>
     <string name="profile_photo_camera">Tomar foto</string>

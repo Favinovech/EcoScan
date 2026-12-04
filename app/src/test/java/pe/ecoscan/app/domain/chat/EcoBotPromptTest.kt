@@ -25,6 +25,8 @@ class EcoBotPromptTest {
         totalPoints = 120,
         totalRecords = 4,
         weeklyGoalKg = 10,
+        adjustedWeeklyGoalKg = 6.0,
+        predictedMaterial = WasteCategory.PLASTIC,
         kgLast30Days = 6.5,
         kgByCategoryLast30Days = mapOf(WasteCategory.GLASS to 2.5, WasteCategory.PLASTIC to 4.0),
         recentRecords = listOf(WasteRecord("1", WasteCategory.PLASTIC, 1.5, 22, 1_700_000_000_000L))
@@ -64,7 +66,9 @@ class EcoBotPromptTest {
         assertTrue(block.contains("Distrito: Miraflores"))
         assertTrue(block.contains("Ubicación aproximada: -12.12, -77.03"))
         assertTrue(block.contains("EcoPuntos acumulados: 120 (4 registros)"))
-        assertTrue(block.contains("Meta semanal de reciclaje: 10 kg"))
+        assertTrue(block.contains("Meta del perfil: 10 kg a la semana"))
+        assertTrue(block.contains("Meta ajustada de esta semana (según tu ritmo reciente): 6.0 kg"))
+        assertTrue(block.contains("Material que más suele desechar: Plástico"))
         assertTrue(block.contains("Reciclado en los últimos 30 días: 6.5 kg"))
         assertTrue(block.contains("Plástico 4.0 kg, Vidrio 2.5 kg"))
         assertTrue(block.contains("Plástico 1.5 kg"))

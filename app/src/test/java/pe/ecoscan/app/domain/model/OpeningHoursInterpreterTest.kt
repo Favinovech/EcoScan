@@ -64,6 +64,21 @@ class OpeningHoursInterpreterTest {
     }
 
     @Test
+    fun `un espacio despues de la coma entre rangos se interpreta igual que sin el espacio`() {
+        val sinEspacio = "Mo-Fr 08:00-12:00,14:00-18:00"
+        val conEspacio = "Mo-Fr 08:00-12:00, 14:00-18:00"
+
+        assertEquals(
+            interpretOpeningHours(sinEspacio, limaAt(WEDNESDAY, 13)),
+            interpretOpeningHours(conEspacio, limaAt(WEDNESDAY, 13))
+        )
+        assertEquals(
+            OpeningHoursStatus.OpensLaterToday(LocalTime.of(14, 0)),
+            interpretOpeningHours(conEspacio, limaAt(WEDNESDAY, 13))
+        )
+    }
+
+    @Test
     fun `off cierra ese dia y busca el siguiente con horario`() {
         val status = interpretOpeningHours("Mo-Su 08:00-18:00; We off", limaAt(WEDNESDAY, 10))
         assertEquals(OpeningHoursStatus.ClosedToday(LocalTime.of(8, 0), DayOfWeek.THURSDAY), status)

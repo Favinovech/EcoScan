@@ -7,6 +7,7 @@ import com.google.firebase.FirebaseApp
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import dagger.Lazy
 import dagger.hilt.android.HiltAndroidApp
+import pe.ecoscan.app.data.habit.HabitAlertCoordinator
 import pe.ecoscan.app.data.notification.NotificationChannels
 import pe.ecoscan.app.data.notification.NotificationTopicManager
 import pe.ecoscan.app.data.reminder.ReminderCoordinator
@@ -26,6 +27,9 @@ class EcoScanApplication : Application(), Configuration.Provider {
 
     @Inject
     lateinit var reminderCoordinator: Lazy<ReminderCoordinator>
+
+    @Inject
+    lateinit var habitAlertCoordinator: Lazy<HabitAlertCoordinator>
 
     @Inject
     lateinit var notificationTopicManager: Lazy<NotificationTopicManager>
@@ -60,6 +64,8 @@ class EcoScanApplication : Application(), Configuration.Provider {
             // HU09: reprograma el recordatorio de recolección cuando cambia el distrito, y
             // deja un respaldo periódico que sube lo pendiente aunque la app esté cerrada.
             reminderCoordinator.get().start()
+            // HU13 criterio 5: programa el Worker diario de alertas de hábitos.
+            habitAlertCoordinator.get().start()
             // HU09, parte 2: suscribe/cancela los topics de FCM según el interruptor maestro.
             // Necesita FirebaseMessaging, por eso vive dentro de este mismo guard.
             notificationTopicManager.get().start()

@@ -10,6 +10,11 @@ data class EcoBotContext(
     val totalPoints: Int = 0,
     val totalRecords: Int = 0,
     val weeklyGoalKg: Int? = null,
+    // Meta ajustada de esta semana y material previsto (HU13, parte 4): mismos datos que
+    // GetHabitInsightsUseCase calcula para la pantalla «Recomendaciones», distintos de
+    // weeklyGoalKg (la meta fija del perfil) para que EcoBot no los confunda.
+    val adjustedWeeklyGoalKg: Double? = null,
+    val predictedMaterial: WasteCategory? = null,
     // Reciclado en los últimos 30 días.
     val kgLast30Days: Double = 0.0,
     val kgByCategoryLast30Days: Map<WasteCategory, Double> = emptyMap(),

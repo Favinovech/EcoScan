@@ -65,14 +65,17 @@ private fun parseRule(rule: String): DayRule? {
             body = rule
         }
     }
-    if (body.contains(' ')) return null
+    // Admite un espacio después de la coma entre rangos ("08:00-12:00, 14:00-18:00"): se
+    // normaliza antes de exigir que el cuerpo no tenga más espacios.
+    val normalizedBody = body.replace(Regex(",\\s+"), ",")
+    if (normalizedBody.contains(' ')) return null
 
     val days = if (daySelector != null) {
         parseDaySelector(daySelector) ?: return null
     } else {
         DayOfWeek.entries.toSet()
     }
-    val ranges = if (body == "off") null else (parseTimeRanges(body) ?: return null)
+    val ranges = if (normalizedBody == "off") null else (parseTimeRanges(normalizedBody) ?: return null)
     return DayRule(days, ranges)
 }
 

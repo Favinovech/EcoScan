@@ -62,7 +62,11 @@ object EcoBotPrompt {
             appendLine("- Ubicación: no disponible")
         }
         appendLine("- EcoPuntos acumulados: ${context.totalPoints} (${context.totalRecords} registros)")
-        context.weeklyGoalKg?.let { appendLine("- Meta semanal de reciclaje: $it kg") }
+        context.weeklyGoalKg?.let { appendLine("- Meta del perfil: $it kg a la semana") }
+        context.adjustedWeeklyGoalKg?.let {
+            appendLine("- Meta ajustada de esta semana (según tu ritmo reciente): ${formatKg(it)} kg")
+        }
+        context.predictedMaterial?.let { appendLine("- Material que más suele desechar: ${it.displayName}") }
         if (context.totalRecords == 0) {
             appendLine("- Todavía no ha registrado residuos.")
         } else {

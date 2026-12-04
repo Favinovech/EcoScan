@@ -26,6 +26,7 @@ import pe.ecoscan.app.domain.model.CollectionPoint
 import pe.ecoscan.app.domain.model.CollectionPointRanking
 import pe.ecoscan.app.domain.model.CollectionPointRecommendationResult
 import pe.ecoscan.app.domain.model.GeoPoint
+import pe.ecoscan.app.domain.model.HabitAlert
 import pe.ecoscan.app.domain.model.HabitInsights
 import pe.ecoscan.app.domain.model.MaterialPrediction
 import pe.ecoscan.app.domain.model.OpeningHoursStatus
@@ -33,6 +34,7 @@ import pe.ecoscan.app.domain.model.RankedCollectionPoint
 import pe.ecoscan.app.domain.model.RecommendedAction
 import pe.ecoscan.app.domain.model.WasteCategory
 import pe.ecoscan.app.domain.model.WeeklyGoalInsight
+import pe.ecoscan.app.domain.usecase.GetHabitAlertUseCase
 import pe.ecoscan.app.domain.usecase.GetHabitInsightsUseCase
 import pe.ecoscan.app.domain.usecase.GetRecommendedActionsUseCase
 import pe.ecoscan.app.domain.usecase.GetRecommendedCollectionPointUseCase
@@ -44,6 +46,7 @@ class RecommendationsViewModelTest {
     private val getHabitInsightsUseCase = mockk<GetHabitInsightsUseCase>()
     private val getRecommendedCollectionPointUseCase = mockk<GetRecommendedCollectionPointUseCase>()
     private val getRecommendedActionsUseCase = mockk<GetRecommendedActionsUseCase>()
+    private val getHabitAlertUseCase = mockk<GetHabitAlertUseCase>()
 
     private val insights = HabitInsights(
         weeklyGoal = WeeklyGoalInsight(
@@ -85,13 +88,15 @@ class RecommendationsViewModelTest {
     private fun viewModel() = RecommendationsViewModel(
         getHabitInsightsUseCase,
         getRecommendedCollectionPointUseCase,
-        getRecommendedActionsUseCase
+        getRecommendedActionsUseCase,
+        getHabitAlertUseCase
     )
 
     @Before
     fun setUp() {
         Dispatchers.setMain(testDispatcher)
         every { getRecommendedActionsUseCase(any(), any()) } returns flowOf(emptyList())
+        every { getHabitAlertUseCase(any()) } returns flowOf(null)
     }
 
     @After
@@ -256,6 +261,36 @@ class RecommendationsViewModelTest {
             // los emitidos hasta ahora y se toma el más reciente en vez de asumir uno solo.
             val withPoint = expectMostRecentItem()
             assertEquals(actionWithPoint, withPoint.recommendedActions)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `uiState expone la alerta de habitos cuando hay caida o inactividad`() = runTest {
+        val alert = HabitAlert.Inactivity(daysWithoutRecords = 5)
+        every { getHabitInsightsUseCase(any()) } returns flowOf(insights)
+        every { getHabitAlertUseCase(any()) } returns flowOf(alert)
+        coEvery { getRecommendedCollectionPointUseCase(any(), any()) } returns
+            CollectionPointRecommendationResult.NoPointsNearby
+
+        viewModel().uiState.test {
+            awaitItem() // isLoading = true
+            val loaded = awaitItem()
+            assertEquals(alert, loaded.habitAlert)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `uiState no tiene alerta de habitos cuando no hay caida ni inactividad`() = runTest {
+        every { getHabitInsightsUseCase(any()) } returns flowOf(insights)
+        coEvery { getRecommendedCollectionPointUseCase(any(), any()) } returns
+            CollectionPointRecommendationResult.NoPointsNearby
+
+        viewModel().uiState.test {
+            awaitItem() // isLoading = true
+            val loaded = awaitItem()
+            assertNull(loaded.habitAlert)
             cancelAndIgnoreRemainingEvents()
         }
     }
