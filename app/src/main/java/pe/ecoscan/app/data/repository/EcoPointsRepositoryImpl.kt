@@ -7,10 +7,16 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.tasks.await
+import kotlinx.coroutines.withContext
+import pe.ecoscan.app.core.common.DispatcherProvider
 import pe.ecoscan.app.data.local.dao.WasteRecordDao
 import pe.ecoscan.app.data.remote.dto.PointTransactionDto
 import pe.ecoscan.app.domain.model.EcoPointsSummary
 import pe.ecoscan.app.domain.model.PointTransaction
+import pe.ecoscan.app.domain.model.PointTransactionType
+import pe.ecoscan.app.domain.model.RedemptionOutcome
+import pe.ecoscan.app.domain.model.Reward
 import pe.ecoscan.app.domain.repository.EcoPointsRepository
 import javax.inject.Inject
 
@@ -20,17 +26,17 @@ import javax.inject.Inject
 // rompe el saldo, solo queda registrado en Logcat.
 class EcoPointsRepositoryImpl @Inject constructor(
     private val wasteRecordDao: WasteRecordDao,
-    private val firestore: FirebaseFirestore
+    private val firestore: FirebaseFirestore,
+    private val dispatchers: DispatcherProvider
 ) : EcoPointsRepository {
 
     override fun observeSummary(uid: String): Flow<EcoPointsSummary> {
         val scanPoints = wasteRecordDao.observeByUser(uid).map { records -> records.sumOf { it.points } }
-        val transactions = observeTransactions(uid)
-        return combine(scanPoints, transactions) { scan, txs -> EcoPointsSummary.from(scan, txs) }
+        return combine(scanPoints, observeTransactions(uid)) { scan, txs -> EcoPointsSummary.from(scan, txs) }
     }
 
-    private fun observeTransactions(uid: String): Flow<List<PointTransaction>> =
-        firestore.collection(USERS_COLLECTION).document(uid).collection(TRANSACTIONS_COLLECTION)
+    override fun observeTransactions(uid: String): Flow<List<PointTransaction>> =
+        transactionsCollection(uid)
             .snapshots()
             .map { snapshot ->
                 snapshot.documents.mapNotNull { it.toObject(PointTransactionDto::class.java)?.toDomain() }
@@ -40,9 +46,53 @@ class EcoPointsRepositoryImpl @Inject constructor(
                 emit(emptyList())
             }
 
+    // Transacción de Firestore: vuelve a leer la recompensa para comprobar que siga activa
+    // y con el mismo costo que vio el usuario, y solo entonces crea el movimiento REDEMPTION.
+    // Si no hay conexión, runTransaction falla de inmediato (no encola el escrito), así que
+    // nunca queda un canje a medias.
+    override suspend fun redeem(uid: String, reward: Reward, redemptionCode: String): Result<RedemptionOutcome> =
+        withContext(dispatchers.io) {
+            runCatching {
+                val rewardRef = firestore.collection(REWARDS_COLLECTION).document(reward.id)
+                val transactionRef = transactionsCollection(uid).document()
+
+                firestore.runTransaction { transaction ->
+                    val rewardSnapshot = transaction.get(rewardRef)
+                    val isActive = rewardSnapshot.getBoolean("active") ?: false
+                    val cost = rewardSnapshot.getLong("cost")?.toInt()
+
+                    if (!isActive || cost == null || cost != reward.cost) {
+                        return@runTransaction RedemptionOutcome.RewardUnavailable
+                    }
+
+                    val dto = PointTransactionDto.forRedemption(
+                        rewardId = reward.id,
+                        points = -cost,
+                        redemptionCode = redemptionCode
+                    )
+                    transaction.set(transactionRef, dto)
+
+                    RedemptionOutcome.Success(
+                        PointTransaction(
+                            id = transactionRef.id,
+                            type = PointTransactionType.REDEMPTION,
+                            points = -cost,
+                            sourceId = reward.id,
+                            recordedAt = System.currentTimeMillis(),
+                            redemptionCode = redemptionCode
+                        )
+                    )
+                }.await()
+            }
+        }
+
+    private fun transactionsCollection(uid: String) =
+        firestore.collection(USERS_COLLECTION).document(uid).collection(TRANSACTIONS_COLLECTION)
+
     companion object {
         private const val TAG = "EcoPointsRepository"
         private const val USERS_COLLECTION = "users"
         private const val TRANSACTIONS_COLLECTION = "point_transactions"
+        private const val REWARDS_COLLECTION = "rewards"
     }
 }

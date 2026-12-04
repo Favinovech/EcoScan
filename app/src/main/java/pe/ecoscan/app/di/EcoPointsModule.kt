@@ -5,9 +5,11 @@ import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import pe.ecoscan.app.data.repository.EcoPointsRepositoryImpl
+import pe.ecoscan.app.data.repository.RewardRepositoryImpl
 import pe.ecoscan.app.data.repository.ScanFingerprintRepositoryImpl
 import pe.ecoscan.app.data.scanner.BitmapFingerprintExtractor
 import pe.ecoscan.app.domain.repository.EcoPointsRepository
+import pe.ecoscan.app.domain.repository.RewardRepository
 import pe.ecoscan.app.domain.repository.ScanFingerprintRepository
 import pe.ecoscan.app.domain.repository.ScanImageHasher
 import javax.inject.Singleton
@@ -28,4 +30,8 @@ abstract class EcoPointsModule {
     @Binds
     @Singleton
     abstract fun bindEcoPointsRepository(impl: EcoPointsRepositoryImpl): EcoPointsRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindRewardRepository(impl: RewardRepositoryImpl): RewardRepository
 }

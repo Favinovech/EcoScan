@@ -29,4 +29,16 @@ data class PointTransactionDto(
             redemptionCode = redemptionCode
         )
     }
+
+    companion object {
+        // Documento a escribir en un canje: sin id (lo asigna Firestore) y sin recordedAt
+        // (queda null para que @ServerTimestamp lo reemplace por la fecha del servidor).
+        fun forRedemption(rewardId: String, points: Int, redemptionCode: String): PointTransactionDto =
+            PointTransactionDto(
+                type = PointTransactionType.REDEMPTION.name,
+                points = points,
+                sourceId = rewardId,
+                redemptionCode = redemptionCode
+            )
+    }
 }
