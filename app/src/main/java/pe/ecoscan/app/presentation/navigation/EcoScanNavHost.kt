@@ -14,6 +14,7 @@ import pe.ecoscan.app.presentation.history.HistoryRoute
 import pe.ecoscan.app.presentation.map.MapRoute
 import pe.ecoscan.app.presentation.product.ProductDetailRoute
 import pe.ecoscan.app.presentation.profile.ProfileRoute
+import pe.ecoscan.app.presentation.recommendations.RecommendationsRoute
 import pe.ecoscan.app.presentation.redemption.RedemptionQrRoute
 import pe.ecoscan.app.presentation.report_form.ReportFormRoute
 import pe.ecoscan.app.presentation.rewards.RewardsRoute
@@ -89,6 +90,16 @@ fun EcoScanNavHost(
                 onNavigateToRewards = { navController.navigate("rewards") }
             )
         }
+        composable("recommendations") {
+            RecommendationsRoute(
+                onNavigateBack = { navController.popBackStack() },
+                onNavigateToScan = {
+                    navController.navigate(EcoScanDestination.Scan.route) {
+                        popUpTo(EcoScanDestination.Scan.route) { inclusive = true }
+                    }
+                }
+            )
+        }
         composable("rewards") {
             RewardsRoute(
                 onNavigateBack = { navController.popBackStack() },
@@ -114,6 +125,9 @@ fun EcoScanNavHost(
                 },
                 onNavigateToMyEcoPoints = {
                     navController.navigate("ecopoints")
+                },
+                onNavigateToRecommendations = {
+                    navController.navigate("recommendations")
                 }
             )
         }
@@ -129,6 +143,9 @@ fun EcoScanNavHost(
                 },
                 onNavigateToMyEcoPoints = {
                     navController.navigate("ecopoints")
+                },
+                onNavigateToRecommendations = {
+                    navController.navigate("recommendations")
                 }
             )
         }
