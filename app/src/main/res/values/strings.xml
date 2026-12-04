@@ -227,6 +227,28 @@
     <string name="recommendations_material_tips_title">Consejos para reducirlo</string>
     <string name="recommendations_material_insufficient_format">Registra al menos 3 residuos en los últimos 90 días para predecir qué material reciclas más. Llevas %1$d.</string>
 
+    <string name="recommendations_point_card_title">Punto de acopio recomendado</string>
+    <string name="recommendations_point_hours_open_now_format">Abierto ahora · cierra a las %1$s</string>
+    <string name="recommendations_point_hours_open_always">Abierto las 24 horas</string>
+    <string name="recommendations_point_hours_opens_later_format">Abre hoy a las %1$s</string>
+    <string name="recommendations_point_hours_closed_format">Abre el %1$s a las %2$s</string>
+    <string name="recommendations_point_hours_unknown">Horario no disponible</string>
+    <string name="recommendations_point_accepts_material_format">Recibe %1$s</string>
+    <string name="recommendations_point_offline_note">Datos guardados, sin conexión</string>
+    <string name="recommendations_point_alternatives_title">Otras opciones cerca</string>
+    <string name="recommendations_point_location_unavailable">Activa tu ubicación para ver el punto de acopio más conveniente</string>
+    <string name="recommendations_point_none_nearby">No encontramos puntos de acopio cerca de ti</string>
+
+    <string-array name="recommendations_point_day_names">
+        <item>lunes</item>
+        <item>martes</item>
+        <item>miércoles</item>
+        <item>jueves</item>
+        <item>viernes</item>
+        <item>sábado</item>
+        <item>domingo</item>
+    </string-array>
+
     <string-array name="waste_category_tips_plastic">
         <item>Prefiere envases retornables o reutilizables en vez de desechables.</item>
         <item>Lleva tu propia bolsa o botella reutilizable para evitar plásticos de un solo uso.</item>
