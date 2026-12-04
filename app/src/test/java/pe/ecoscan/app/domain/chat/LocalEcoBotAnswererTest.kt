@@ -98,7 +98,24 @@ class LocalEcoBotAnswererTest {
         assertTrue(answer.contains("120 EcoPuntos"))
         assertTrue(answer.contains("3 registros"))
         assertTrue(answer.contains("6.5 kg"))
-        assertTrue(answer.contains("meta semanal es de 10 kg"))
+        assertTrue(answer.contains("meta del perfil es de 10 kg a la semana"))
+    }
+
+    @Test
+    fun `que me recomiendas responde con la meta ajustada y el material previsto`() {
+        val context = EcoBotContext(
+            totalPoints = 120,
+            totalRecords = 3,
+            weeklyGoalKg = 10,
+            adjustedWeeklyGoalKg = 4.0,
+            predictedMaterial = WasteCategory.GLASS,
+            kgLast30Days = 6.5
+        )
+
+        val answer = answerer.answer("¿Qué me recomiendas?", context)
+
+        assertTrue(answer.contains("meta ajustada de esta semana es de 4.0 kg"))
+        assertTrue(answer.contains("sueles desechar es vidrio"))
     }
 
     @Test

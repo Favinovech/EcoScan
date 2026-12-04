@@ -7,17 +7,26 @@ import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 
+// initialDeepLinkRoute (HU13 criterio 5): ruta a la que navegar una sola vez al abrir la app
+// desde una notificación (ver MainActivity y NotificationPoster).
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun EcoScanApp() {
+fun EcoScanApp(initialDeepLinkRoute: String? = null) {
     val navController = rememberNavController()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
+
+    LaunchedEffect(initialDeepLinkRoute) {
+        if (initialDeepLinkRoute != null) {
+            navController.navigate(initialDeepLinkRoute)
+        }
+    }
 
     val shouldShowBottomBar = currentRoute in listOf(
         EcoScanDestination.Scan.route,

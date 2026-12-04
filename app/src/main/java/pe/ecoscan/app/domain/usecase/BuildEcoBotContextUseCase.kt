@@ -23,7 +23,8 @@ class BuildEcoBotContextUseCase @Inject constructor(
     private val wasteRecordRepository: WasteRecordRepository,
     private val locationRepository: LocationRepository,
     private val collectionPointRepository: CollectionPointRepository,
-    private val getEcoPointsSummaryUseCase: GetEcoPointsSummaryUseCase
+    private val getEcoPointsSummaryUseCase: GetEcoPointsSummaryUseCase,
+    private val getHabitInsightsUseCase: GetHabitInsightsUseCase
 ) {
 
     suspend operator fun invoke(
@@ -33,6 +34,11 @@ class BuildEcoBotContextUseCase @Inject constructor(
         val user = authRepository.currentUser.first()
         val profile = user?.let { profileRepository.observeProfile(it.uid).first() }
         val records = wasteRecordRepository.getWasteRecords().first()
+        // Meta ajustada de esta semana y material previsto (HU13, parte 4): mismos datos que
+        // la pantalla «Recomendaciones», para que EcoBot responda igual a "¿qué me recomiendas?".
+        // GetHabitInsightsUseCase exige sesión y nunca emite sin ella, así que solo se llama
+        // cuando sí hay usuario.
+        val insights = user?.let { getHabitInsightsUseCase(nowMillis).first() }
 
         val since = nowMillis - TimeUnit.DAYS.toMillis(RECENT_DAYS)
         val recent = records.filter { it.recordedAt >= since }
@@ -61,6 +67,8 @@ class BuildEcoBotContextUseCase @Inject constructor(
             totalPoints = balance,
             totalRecords = records.size,
             weeklyGoalKg = profile?.weeklyGoalKg,
+            adjustedWeeklyGoalKg = insights?.weeklyGoal?.goalKg,
+            predictedMaterial = insights?.materialPrediction?.category,
             kgLast30Days = recent.sumOf { it.weightKg },
             kgByCategoryLast30Days = kgByCategory,
             recentRecords = records.sortedByDescending { it.recordedAt }.take(MAX_RECENT_RECORDS),

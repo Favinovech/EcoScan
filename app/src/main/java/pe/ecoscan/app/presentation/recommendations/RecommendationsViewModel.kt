@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import pe.ecoscan.app.domain.usecase.GetHabitAlertUseCase
 import pe.ecoscan.app.domain.usecase.GetHabitInsightsUseCase
 import pe.ecoscan.app.domain.usecase.GetRecommendedActionsUseCase
 import pe.ecoscan.app.domain.usecase.GetRecommendedCollectionPointUseCase
@@ -20,16 +21,19 @@ import javax.inject.Inject
 // Pantalla «Recomendaciones» (HU13): meta semanal ajustada al ritmo del usuario,
 // predicción del material que más desecha (parte 1, la fuente es Room, así que funciona
 // sin conexión), el punto de acopio más conveniente por horario y cercanía (parte 2, con
-// ubicación y red: se carga aparte para no frenar lo anterior) y las acciones sugeridas por
-// el motor de recomendaciones (parte 3, criterio 1).
+// ubicación y red: se carga aparte para no frenar lo anterior), las acciones sugeridas por
+// el motor de recomendaciones (parte 3, criterio 1) y la alerta de hábitos (parte 4,
+// criterio 5/6, sin el límite de 3 días que sí aplica al aviso push).
 @HiltViewModel
 class RecommendationsViewModel @Inject constructor(
     getHabitInsightsUseCase: GetHabitInsightsUseCase,
     private val getRecommendedCollectionPointUseCase: GetRecommendedCollectionPointUseCase,
-    getRecommendedActionsUseCase: GetRecommendedActionsUseCase
+    getRecommendedActionsUseCase: GetRecommendedActionsUseCase,
+    getHabitAlertUseCase: GetHabitAlertUseCase
 ) : ViewModel() {
 
     private val insightsFlow = getHabitInsightsUseCase()
+    private val habitAlertFlow = getHabitAlertUseCase()
     private val recommendedPointState =
         MutableStateFlow<RecommendedCollectionPointUiState>(RecommendedCollectionPointUiState.Loading)
 
@@ -45,13 +49,15 @@ class RecommendationsViewModel @Inject constructor(
     val uiState: StateFlow<RecommendationsUiState> = combine(
         insightsFlow,
         recommendedPointState,
-        recommendedActionsFlow
-    ) { insights, pointState, recommendedActions ->
+        recommendedActionsFlow,
+        habitAlertFlow
+    ) { insights, pointState, recommendedActions, habitAlert ->
         RecommendationsUiState(
             isLoading = false,
             insights = insights,
             recommendedPointState = pointState,
-            recommendedActions = recommendedActions
+            recommendedActions = recommendedActions,
+            habitAlert = habitAlert
         )
     }.stateIn(
         scope = viewModelScope,

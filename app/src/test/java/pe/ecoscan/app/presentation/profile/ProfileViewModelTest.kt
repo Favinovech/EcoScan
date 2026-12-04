@@ -1,9 +1,12 @@
 package pe.ecoscan.app.presentation.profile
 
+import io.mockk.coVerify
+import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
@@ -22,8 +25,11 @@ import pe.ecoscan.app.data.reminder.ReminderScheduler
 import pe.ecoscan.app.data.repository.FakeAuthRepository
 import pe.ecoscan.app.data.repository.FakeNotificationPreferences
 import pe.ecoscan.app.data.repository.FakeProfileRepository
+import pe.ecoscan.app.domain.model.HabitAlert
 import pe.ecoscan.app.domain.model.UserProfile
+import pe.ecoscan.app.domain.notification.HabitAlertNotifier
 import pe.ecoscan.app.domain.usecase.DeleteAccountUseCase
+import pe.ecoscan.app.domain.usecase.GetHabitAlertUseCase
 import pe.ecoscan.app.domain.usecase.ObserveUserProfileUseCase
 import pe.ecoscan.app.domain.usecase.RefreshUserProfileUseCase
 import pe.ecoscan.app.domain.usecase.SaveUserProfileUseCase
@@ -44,6 +50,8 @@ class ProfileViewModelTest {
     private lateinit var reminderScheduler: ReminderScheduler
     private lateinit var notificationPreferences: FakeNotificationPreferences
     private lateinit var notificationPoster: NotificationPoster
+    private lateinit var getHabitAlertUseCase: GetHabitAlertUseCase
+    private lateinit var habitAlertNotifier: HabitAlertNotifier
     private lateinit var viewModel: ProfileViewModel
 
     @Before
@@ -54,6 +62,8 @@ class ProfileViewModelTest {
         reminderScheduler = mockk(relaxed = true)
         notificationPreferences = FakeNotificationPreferences()
         notificationPoster = mockk(relaxed = true)
+        getHabitAlertUseCase = mockk()
+        habitAlertNotifier = mockk(relaxed = true)
         viewModel = ProfileViewModel(
             authRepository = authRepository,
             observeUserProfileUseCase = ObserveUserProfileUseCase(profileRepository),
@@ -63,7 +73,9 @@ class ProfileViewModelTest {
             dispatcherProvider = dispatcherProvider,
             reminderScheduler = reminderScheduler,
             notificationPreferences = notificationPreferences,
-            notificationPoster = notificationPoster
+            notificationPoster = notificationPoster,
+            getHabitAlertUseCase = getHabitAlertUseCase,
+            habitAlertNotifier = habitAlertNotifier
         )
     }
 
@@ -157,5 +169,26 @@ class ProfileViewModelTest {
         viewModel.onTestReminderClicked()
 
         verify { reminderScheduler.scheduleTestReminder() }
+    }
+
+    @Test
+    fun `probar alerta de habitos con caida o inactividad la notifica`() = runTest(testDispatcher) {
+        val alert = HabitAlert.Inactivity(daysWithoutRecords = 5)
+        every { getHabitAlertUseCase(any()) } returns flowOf(alert)
+
+        viewModel.onTestHabitAlertClicked("Alerta de prueba", "Cuerpo de prueba")
+        advanceUntilIdle()
+
+        coVerify { habitAlertNotifier.notify(alert) }
+    }
+
+    @Test
+    fun `probar alerta de habitos sin caida ni inactividad muestra un aviso de ejemplo`() = runTest(testDispatcher) {
+        every { getHabitAlertUseCase(any()) } returns flowOf(null)
+
+        viewModel.onTestHabitAlertClicked("Alerta de prueba", "Cuerpo de prueba")
+        advanceUntilIdle()
+
+        coVerify(exactly = 1) { notificationPoster.post(any(), any(), any(), any(), any()) }
     }
 }
