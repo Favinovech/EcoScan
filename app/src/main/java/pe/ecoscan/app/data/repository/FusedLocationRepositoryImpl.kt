@@ -54,6 +54,15 @@ class FusedLocationRepositoryImpl @Inject constructor(
     }
 
     private suspend fun requestLocation(): Location? {
+        // Chequeo explícito e inline (sin pasar por hasLocationPermission()) para que Lint
+        // (MissingPermission) reconozca la validación junto a las llamadas; getCurrentLocation()
+        // ya filtra antes de llegar aquí, así que esto nunca cambia el resultado.
+        val hasPermission =
+            ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) ==
+                PackageManager.PERMISSION_GRANTED ||
+                ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) ==
+                PackageManager.PERMISSION_GRANTED
+        if (!hasPermission) return null
         val tokenSource = CancellationTokenSource()
         val current: Location? = fusedClient
             .getCurrentLocation(Priority.PRIORITY_BALANCED_POWER_ACCURACY, tokenSource.token)

@@ -85,6 +85,8 @@ import kotlin.math.roundToInt
 @Composable
 fun ProfileRoute(
     onSignedOut: () -> Unit,
+    onNavigateToMyEcoPoints: () -> Unit = {},
+    onNavigateToRecommendations: () -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: ProfileViewModel = hiltViewModel()
 ) {
@@ -123,6 +125,8 @@ fun ProfileRoute(
 
     val testNotificationTitle = stringResource(R.string.notification_test_title)
     val testNotificationBody = stringResource(R.string.notification_test_body)
+    val testHabitAlertTitle = stringResource(R.string.notification_habit_alert_test_title)
+    val testHabitAlertBody = stringResource(R.string.notification_habit_alert_test_body)
 
     // Galería: el selector de fotos del sistema no necesita permisos.
     val galleryLauncher = rememberLauncherForActivityResult(
@@ -160,6 +164,8 @@ fun ProfileRoute(
     ProfileScreen(
         uiState = uiState,
         snackbarHostState = snackbarHostState,
+        onNavigateToMyEcoPoints = onNavigateToMyEcoPoints,
+        onNavigateToRecommendations = onNavigateToRecommendations,
         onDisplayNameChange = viewModel::onDisplayNameChange,
         onDistrictChange = viewModel::onDistrictChange,
         onNotificationsChange = viewModel::onNotificationsChange,
@@ -189,6 +195,9 @@ fun ProfileRoute(
         onTestNotification = {
             viewModel.onTestNotificationClicked(testNotificationTitle, testNotificationBody)
         },
+        onTestHabitAlert = {
+            viewModel.onTestHabitAlertClicked(testHabitAlertTitle, testHabitAlertBody)
+        },
         showNotificationPermissionWarning = uiState.notificationsEnabled && !hasNotificationPermission,
         onOpenNotificationSettings = {
             context.startActivity(
@@ -212,6 +221,8 @@ private fun hasPostNotificationsPermission(context: android.content.Context): Bo
 fun ProfileScreen(
     uiState: ProfileUiState,
     snackbarHostState: SnackbarHostState,
+    onNavigateToMyEcoPoints: () -> Unit = {},
+    onNavigateToRecommendations: () -> Unit = {},
     onDisplayNameChange: (String) -> Unit,
     onDistrictChange: (String) -> Unit,
     onNotificationsChange: (Boolean) -> Unit,
@@ -225,6 +236,7 @@ fun ProfileScreen(
     onDeleteAccount: (String) -> Unit,
     onTestReminder: () -> Unit = {},
     onTestNotification: () -> Unit = {},
+    onTestHabitAlert: () -> Unit = {},
     showNotificationPermissionWarning: Boolean = false,
     onOpenNotificationSettings: () -> Unit = {},
     modifier: Modifier = Modifier
@@ -274,6 +286,20 @@ fun ProfileScreen(
                         color = MaterialTheme.colorScheme.tertiary
                     )
                 }
+
+                EcoScanButton(
+                    text = stringResource(R.string.profile_my_ecopoints),
+                    onClick = onNavigateToMyEcoPoints,
+                    variant = EcoScanButtonVariant.TONAL,
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                EcoScanButton(
+                    text = stringResource(R.string.profile_recommendations),
+                    onClick = onNavigateToRecommendations,
+                    variant = EcoScanButtonVariant.TONAL,
+                    modifier = Modifier.fillMaxWidth()
+                )
 
                 EcoScanCard {
                     Text(
@@ -414,6 +440,14 @@ fun ProfileScreen(
                     EcoScanButton(
                         text = stringResource(R.string.profile_test_notification),
                         onClick = onTestNotification,
+                        variant = EcoScanButtonVariant.TONAL,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    // HU13 criterio 5: muestra la alerta de hábitos ya mismo, sin esperar al
+                    // Worker diario ni al límite de 3 días entre avisos.
+                    EcoScanButton(
+                        text = stringResource(R.string.profile_test_habit_alert),
+                        onClick = onTestHabitAlert,
                         variant = EcoScanButtonVariant.TONAL,
                         modifier = Modifier.fillMaxWidth()
                     )

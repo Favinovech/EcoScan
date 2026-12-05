@@ -47,7 +47,9 @@ class LocalEcoBotAnswerer @Inject constructor() {
             append("En los últimos 30 días reciclaste ${formatKg(context.kgLast30Days)} kg")
             if (byCategory.isNotEmpty()) append(" ($byCategory)")
             append(".")
-            context.weeklyGoalKg?.let { append(" Tu meta semanal es de $it kg.") }
+            context.weeklyGoalKg?.let { append(" Tu meta del perfil es de $it kg a la semana.") }
+            context.adjustedWeeklyGoalKg?.let { append(" Tu meta ajustada de esta semana es de ${formatKg(it)} kg.") }
+            context.predictedMaterial?.let { append(" Lo que más sueles desechar es ${it.displayName.lowercase()}.") }
         }
     }
 
@@ -71,7 +73,8 @@ class LocalEcoBotAnswerer @Inject constructor() {
 
         val STATS_PHRASES = listOf(
             "mis puntos", "cuantos puntos", "mis ecopuntos", "mi historial", "mis registros",
-            "cuanto he reciclado", "cuanto reciclo", "mi progreso", "mi meta", "mi avance"
+            "cuanto he reciclado", "cuanto reciclo", "mi progreso", "mi meta", "mi avance",
+            "que me recomiendas", "recomendacion", "recomendaciones"
         )
 
         fun material(category: WasteCategory, extra: String) =

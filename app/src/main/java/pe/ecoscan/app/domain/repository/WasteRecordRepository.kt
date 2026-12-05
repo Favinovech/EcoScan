@@ -10,6 +10,11 @@ interface WasteRecordRepository {
     // funciona sin conexión (offline-first).
     fun getWasteRecords(): Flow<List<WasteRecord>>
 
+    // Inserta un registro nuevo del usuario con sesión y devuelve el syncId generado (lo usa
+    // RegisterScanUseCase para enlazar la huella anti-duplicados con este registro). Sin
+    // sesión iniciada, falla.
+    suspend fun insertWasteRecord(record: WasteRecord): Result<String>
+
     // Actualiza categoría, peso y puntos de un registro. Queda pendiente de sincronizar.
     suspend fun updateWasteRecord(record: WasteRecord): Result<Unit>
 

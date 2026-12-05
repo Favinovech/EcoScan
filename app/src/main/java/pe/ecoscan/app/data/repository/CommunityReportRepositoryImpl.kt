@@ -3,7 +3,6 @@ package pe.ecoscan.app.data.repository
 import android.net.Uri
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
-import com.google.firebase.firestore.Query
 import com.google.firebase.firestore.snapshots
 import com.google.firebase.storage.FirebaseStorage
 import kotlinx.coroutines.flow.Flow
@@ -46,15 +45,17 @@ class CommunityReportRepositoryImpl @Inject constructor(
         }
     }
 
+    // Sin orderBy a propósito: combinarlo con whereEqualTo("userId", ...) exigiría un índice
+    // compuesto en Firestore. Se ordena en memoria, igual que GetMyRedemptionsUseCase con
+    // los canjes.
     override fun getUserReports(userId: String): Flow<List<CommunityReport>> {
         return reportsCollection
             .whereEqualTo("userId", userId)
-            .orderBy("createdAt", Query.Direction.DESCENDING)
             .snapshots()
             .map { snapshot ->
-                snapshot.documents.mapNotNull { doc ->
-                    doc.toObject(CommunityReportDto::class.java)?.toDomain()
-                }
+                snapshot.documents
+                    .mapNotNull { doc -> doc.toObject(CommunityReportDto::class.java)?.toDomain() }
+                    .sortedByDescending { it.timestamp }
             }
     }
 

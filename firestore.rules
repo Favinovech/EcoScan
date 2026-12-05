@@ -1,0 +1,138 @@
+// Antes de publicar: compara este archivo con las reglas activas en
+// Firebase Console > Firestore Database > Reglas. No se publica
+// automáticamente (ver README.md, sección "Reglas de Firebase").
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // users/{uid}: perfil (ver UserProfileMapper.toFirestoreMap).
+    // Solo el propio usuario autenticado lee o escribe su perfil.
+    match /users/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+
+      // users/{uid}/waste_records/{recordId}: historial sincronizado
+      // (ver WasteRecordSyncerImpl). Mismo dueño que el perfil.
+      match /waste_records/{recordId} {
+        allow read, write: if request.auth != null && request.auth.uid == uid;
+      }
+
+      // users/{uid}/point_transactions/{transactionId}: movimientos de
+      // eco-puntos (ver EcoPointsRepositoryImpl). Mismo dueño.
+      match /point_transactions/{transactionId} {
+        // El dueño lee su propio libro de transacciones.
+        allow read: if request.auth != null && request.auth.uid == uid;
+
+        // Dos tipos de movimiento pueden crearse: un canje (REDEMPTION, parte 3) o el cobro
+        // de un reporte comunitario confirmado (REPORT_APPROVED, parte 4). Cualquier otro
+        // tipo, o cualquiera de estos dos con campos distintos a los descritos, se rechaza.
+        allow create: if request.auth != null
+          && request.auth.uid == uid
+          && (isValidRedemption() || isValidReportApproval());
+
+        // Un movimiento ya registrado no se edita ni se borra. Esto también es lo que
+        // impide que un reporte pague dos veces: como ClaimReportPointsUseCase usa el id
+        // del reporte como id del movimiento, un segundo intento de "crear" ese mismo id
+        // es en realidad una actualización, y queda rechazado por esta regla.
+        allow update, delete: if false;
+
+        // Movimiento de un canje: exactamente los campos que escribe
+        // PointTransactionDto.forRedemption (sin id, que lo pone el @DocumentId).
+        function isValidRedemption() {
+          return request.resource.data.type == 'REDEMPTION'
+            && request.resource.data.keys().hasOnly(
+                 ['type', 'points', 'sourceId', 'redemptionCode', 'recordedAt']
+               )
+            // La recompensa referenciada (sourceId) debe existir...
+            && exists(/databases/$(database)/documents/rewards/$(request.resource.data.sourceId))
+            // ...seguir activa...
+            && get(/databases/$(database)/documents/rewards/$(request.resource.data.sourceId)).data.active == true
+            // ...y los puntos deben ser exactamente -cost de esa recompensa: nadie puede
+            // canjear por menos de lo que cuesta.
+            && request.resource.data.points
+                 == -get(/databases/$(database)/documents/rewards/$(request.resource.data.sourceId)).data.cost
+            // La fecha la pone el servidor, nunca el cliente.
+            && request.resource.data.recordedAt == request.time
+            // El código de canje respeta el formato ECO-XXXX-XXXX de
+            // RedemptionCodeGenerator (sin 0, O, 1, I ni L).
+            && request.resource.data.redemptionCode is string
+            && request.resource.data.redemptionCode
+                 .matches('^ECO-[A-HJ-KM-NP-Z2-9]{4}-[A-HJ-KM-NP-Z2-9]{4}$');
+        }
+
+        // Movimiento del cobro de un reporte confirmado: exactamente los campos que escribe
+        // PointTransactionDto.forReportApproved, y el reporte referenciado (sourceId, que
+        // además debe ser el id del propio documento) tiene que ser del mismo usuario y
+        // estar aprobado.
+        function isValidReportApproval() {
+          return request.resource.data.type == 'REPORT_APPROVED'
+            && request.resource.data.keys().hasOnly(['type', 'points', 'sourceId', 'recordedAt'])
+            // El id del movimiento es el id del reporte (así nunca se cobra dos veces).
+            && request.resource.data.sourceId == transactionId
+            && exists(/databases/$(database)/documents/community_reports/$(request.resource.data.sourceId))
+            && get(/databases/$(database)/documents/community_reports/$(request.resource.data.sourceId)).data.userId == uid
+            && get(/databases/$(database)/documents/community_reports/$(request.resource.data.sourceId)).data.isApproved == true
+            // Siempre son exactamente 50 puntos (PointTransaction.REPORT_APPROVED_POINTS);
+            // nadie puede cobrar de más.
+            && request.resource.data.points == 50
+            && request.resource.data.recordedAt == request.time;
+        }
+      }
+    }
+
+    // rewards/{rewardId}: catálogo de recompensas canjeables (ver
+    // RewardRepositoryImpl). Los documentos los crea el administrador desde
+    // la consola de Firebase: la app solo lee.
+    match /rewards/{rewardId} {
+      allow read: if request.auth != null;
+      allow write: if false;
+    }
+
+    // community_reports/{reportId}: reportes comunitarios de puntos de
+    // acopio (ver CommunityReportRepositoryImpl).
+    match /community_reports/{reportId} {
+      // Cualquier usuario autenticado puede ver los reportes de la comunidad.
+      allow read: if request.auth != null;
+
+      // Se crea a nombre del usuario autenticado y siempre arranca sin votos ni
+      // aprobación: nadie puede crear un reporte ya aprobado o con votos de ventaja.
+      // get(..., valorPorDefecto) para que, si algún cliente no manda el campo (por
+      // ejemplo documentos antiguos), se trate como su valor por defecto en vez de
+      // fallar la validación.
+      allow create: if request.auth != null
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.get('isApproved', false) == false
+        && request.resource.data.get('confirmVotes', 0) == 0
+        && request.resource.data.get('rejectVotes', 0) == 0
+        && request.resource.data.get('votedUserIds', []) == [];
+
+      // voteReport solo cambia los campos de votación, y solo así:
+      allow update: if request.auth != null
+        // Nadie edita el título, la descripción, la categoría ni la ubicación.
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['confirmVotes', 'rejectVotes', 'isApproved', 'votedUserIds'])
+        // No se vota el propio reporte.
+        && resource.data.userId != request.auth.uid
+        // Ni dos veces: su uid no puede estar ya en la lista de votantes.
+        && !(request.auth.uid in resource.data.get('votedUserIds', []))
+        // Se agrega exactamente su uid a la lista, nada más.
+        && request.resource.data.votedUserIds
+             == resource.data.get('votedUserIds', []).concat([request.auth.uid])
+        // Sube en 1 exactamente uno de los dos contadores de voto.
+        && (
+             (request.resource.data.confirmVotes == resource.data.get('confirmVotes', 0) + 1
+               && request.resource.data.rejectVotes == resource.data.get('rejectVotes', 0))
+             || (request.resource.data.rejectVotes == resource.data.get('rejectVotes', 0) + 1
+               && request.resource.data.confirmVotes == resource.data.get('confirmVotes', 0))
+           )
+        // isApproved refleja exactamente el criterio de HU08: 3 votos de confirmación.
+        && request.resource.data.isApproved == (request.resource.data.confirmVotes >= 3);
+
+      allow delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

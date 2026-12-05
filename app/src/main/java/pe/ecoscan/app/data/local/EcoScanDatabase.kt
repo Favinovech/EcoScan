@@ -7,11 +7,13 @@ import pe.ecoscan.app.data.local.converter.WasteCategoryConverter
 import pe.ecoscan.app.data.local.dao.CachedCollectionPointDao
 import pe.ecoscan.app.data.local.dao.CachedProductDao
 import pe.ecoscan.app.data.local.dao.ChatMessageDao
+import pe.ecoscan.app.data.local.dao.ScanFingerprintDao
 import pe.ecoscan.app.data.local.dao.UserProfileDao
 import pe.ecoscan.app.data.local.dao.WasteRecordDao
 import pe.ecoscan.app.data.local.entity.CachedCollectionPointEntity
 import pe.ecoscan.app.data.local.entity.CachedProductEntity
 import pe.ecoscan.app.data.local.entity.ChatMessageEntity
+import pe.ecoscan.app.data.local.entity.ScanFingerprintEntity
 import pe.ecoscan.app.data.local.entity.UserProfileEntity
 import pe.ecoscan.app.data.local.entity.WasteRecordEntity
 
@@ -21,9 +23,10 @@ import pe.ecoscan.app.data.local.entity.WasteRecordEntity
         UserProfileEntity::class,
         CachedProductEntity::class,
         CachedCollectionPointEntity::class,
-        ChatMessageEntity::class
+        ChatMessageEntity::class,
+        ScanFingerprintEntity::class
     ],
-    version = 6,
+    version = 7,
     exportSchema = true
 )
 @TypeConverters(WasteCategoryConverter::class)
@@ -33,4 +36,5 @@ abstract class EcoScanDatabase : RoomDatabase() {
     abstract fun cachedProductDao(): CachedProductDao
     abstract fun cachedCollectionPointDao(): CachedCollectionPointDao
     abstract fun chatMessageDao(): ChatMessageDao
+    abstract fun scanFingerprintDao(): ScanFingerprintDao
 }

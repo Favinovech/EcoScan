@@ -42,6 +42,12 @@ android {
         manifestPlaceholders["MAPS_API_KEY"] = mapsApiKey
     }
 
+    // Permite que MigrationTestHelper (room-testing) encuentre los esquemas
+    // exportados por Room en las pruebas instrumentadas de migraciones.
+    sourceSets {
+        getByName("androidTest").assets.srcDirs("$projectDir/schemas")
+    }
+
     // OBLIGATORIO para TFLite en Android 14 y 15:
     // Evita que el empaquetador comprima el modelo, permitiendo lectura por mmap
     androidResources {
@@ -155,5 +161,8 @@ dependencies {
 
     // DataStore (HU09, parte 2): preferencias de sonido/vibración de las notificaciones
     implementation(libs.androidx.datastore.preferences)
+
+    // ZXing (HU10 parte 3): genera el código QR del canje de recompensas
+    implementation(libs.zxing.core)
 }
 

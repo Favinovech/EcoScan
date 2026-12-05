@@ -32,6 +32,7 @@ mapsCompose = "6.12.0"
 playServicesLocation = "21.3.0"
 work = "2.10.1"
 datastore = "1.1.1"
+zxingCore = "3.5.3"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -100,6 +101,9 @@ androidx-hilt-compiler = { group = "androidx.hilt", name = "hilt-compiler", vers
 
 # DataStore (HU09, parte 2): preferencias de sonido/vibración de las notificaciones.
 androidx-datastore-preferences = { group = "androidx.datastore", name = "datastore-preferences", version.ref = "datastore" }
+
+# ZXing (HU10 parte 3): genera el código QR del canje de recompensas.
+zxing-core = { group = "com.google.zxing", name = "core", version.ref = "zxingCore" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

@@ -13,11 +13,15 @@ import org.junit.Test
 import pe.ecoscan.app.core.common.ErrorType
 import pe.ecoscan.app.core.common.Resource
 import pe.ecoscan.app.domain.model.CollectionPoint
+import pe.ecoscan.app.domain.model.EcoPointsSummary
 import pe.ecoscan.app.domain.model.GeoPoint
+import pe.ecoscan.app.domain.model.HabitInsights
+import pe.ecoscan.app.domain.model.MaterialPrediction
 import pe.ecoscan.app.domain.model.User
 import pe.ecoscan.app.domain.model.UserProfile
 import pe.ecoscan.app.domain.model.WasteCategory
 import pe.ecoscan.app.domain.model.WasteRecord
+import pe.ecoscan.app.domain.model.WeeklyGoalInsight
 import pe.ecoscan.app.domain.repository.AuthRepository
 import pe.ecoscan.app.domain.repository.CollectionPointRepository
 import pe.ecoscan.app.domain.repository.LocationRepository
@@ -32,9 +36,17 @@ class BuildEcoBotContextUseCaseTest {
     private val wasteRecordRepository = mockk<WasteRecordRepository>()
     private val locationRepository = mockk<LocationRepository>()
     private val collectionPointRepository = mockk<CollectionPointRepository>()
+    private val getEcoPointsSummaryUseCase = mockk<GetEcoPointsSummaryUseCase>()
+    private val getHabitInsightsUseCase = mockk<GetHabitInsightsUseCase>()
 
     private val useCase = BuildEcoBotContextUseCase(
-        authRepository, profileRepository, wasteRecordRepository, locationRepository, collectionPointRepository
+        authRepository,
+        profileRepository,
+        wasteRecordRepository,
+        locationRepository,
+        collectionPointRepository,
+        getEcoPointsSummaryUseCase,
+        getHabitInsightsUseCase
     )
 
     private val now = 1_800_000_000_000L
@@ -54,6 +66,16 @@ class BuildEcoBotContextUseCaseTest {
         acceptedMaterials = setOf(WasteCategory.PLASTIC), distanceMeters = distance
     )
 
+    private val insights = HabitInsights(
+        weeklyGoal = WeeklyGoalInsight(
+            goalKg = 3.5, profileGoalKg = 8, currentWeekKg = 1.0, progress = 0.3f,
+            paceKg = 2.0, reachesProfileGoal = false
+        ),
+        materialPrediction = MaterialPrediction(
+            category = WasteCategory.GLASS, share = 0.5f, forecastKg = 1.5, recordsInWindow = 4
+        )
+    )
+
     private fun givenSession(
         profile: UserProfile? = UserProfile(
             uid = "uid-1", email = "ana@ecoscan.pe", displayName = "Ana Torres",
@@ -63,6 +85,11 @@ class BuildEcoBotContextUseCaseTest {
         every { authRepository.currentUser } returns flowOf(User("uid-1", "ana@ecoscan.pe", true))
         every { profileRepository.observeProfile("uid-1") } returns flowOf(profile)
         every { wasteRecordRepository.getWasteRecords() } returns flowOf(records)
+        every { getHabitInsightsUseCase(any()) } returns flowOf(insights)
+        // Mismo balance que antes sumaba records.points (15+30+30+125), para no cambiar
+        // las aserciones existentes.
+        every { getEcoPointsSummaryUseCase() } returns
+            flowOf(EcoPointsSummary(scanPoints = 200, reportPoints = 0, redeemedPoints = 0))
     }
 
     @Test
@@ -75,6 +102,8 @@ class BuildEcoBotContextUseCaseTest {
         assertEquals("Ana Torres", context.userName)
         assertEquals("Miraflores", context.district)
         assertEquals(8, context.weeklyGoalKg)
+        assertEquals(3.5, context.adjustedWeeklyGoalKg)
+        assertEquals(WasteCategory.GLASS, context.predictedMaterial)
         assertEquals(lima, context.location)
         assertEquals(200, context.totalPoints)
         assertEquals(4, context.totalRecords)
@@ -159,6 +188,7 @@ class BuildEcoBotContextUseCaseTest {
     fun `sin sesion el contexto usa solo el historial local`() = runTest {
         every { authRepository.currentUser } returns flowOf(null)
         every { wasteRecordRepository.getWasteRecords() } returns flowOf(emptyList())
+        every { getEcoPointsSummaryUseCase() } returns flowOf(EcoPointsSummary(0, 0, 0))
         coEvery { locationRepository.getCurrentLocation() } returns Result.failure(SecurityException())
 
         val context = useCase("hola", now)
