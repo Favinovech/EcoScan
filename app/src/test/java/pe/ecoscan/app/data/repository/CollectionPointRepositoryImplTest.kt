@@ -1,6 +1,7 @@
 package pe.ecoscan.app.data.repository
 
 import com.google.gson.JsonSyntaxException
+import com.google.gson.stream.MalformedJsonException
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
@@ -159,6 +160,19 @@ class CollectionPointRepositoryImplTest {
         val result = repository.getNearbyPoints(center, radius)
 
         assertEquals(ErrorType.SERVER_ERROR, (result as Resource.Error).type)
+    }
+
+    @Test
+    fun `una pagina HTML en vez de JSON no se informa como falta de internet`() = runTest(testDispatcher) {
+        // Lo que pasa en la app real: Gson lanza MalformedJsonException (que hereda de
+        // IOException) cuando el servidor responde con HTML.
+        coEvery { api.getCollectionPoints(any(), any()) } throws
+                MalformedJsonException("Use JsonReader.setLenient(true) to accept malformed JSON")
+        coEvery { dao.getInBounds(any(), any(), any(), any()) } returns emptyList()
+
+        val result = repository.getNearbyPoints(center, radius) as Resource.Error
+
+        assertEquals(ErrorType.SERVER_ERROR, result.type)
     }
 
     @Test

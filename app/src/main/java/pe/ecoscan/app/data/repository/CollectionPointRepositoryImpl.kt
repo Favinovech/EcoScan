@@ -2,6 +2,7 @@ package pe.ecoscan.app.data.repository
 
 import android.util.Log
 import com.google.gson.JsonParseException
+import com.google.gson.stream.MalformedJsonException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withContext
 import pe.ecoscan.app.core.common.DispatcherProvider
@@ -83,7 +84,10 @@ class CollectionPointRepositoryImpl @Inject constructor(
         } catch (e: JsonParseException) {
             // Overpass a veces responde con una página de error en lugar de JSON.
             cachedOr(center, radiusMeters) {
-                Resource.Error("El servicio de puntos de acopio respondió con datos inválidos.", ErrorType.SERVER_ERROR)
+                Resource.Error(
+                    "El servicio de puntos de acopio no está disponible en este momento. Inténtalo en unos minutos.",
+                    ErrorType.SERVER_ERROR
+                )
             }
         }
     }
@@ -105,6 +109,13 @@ class CollectionPointRepositoryImpl @Inject constructor(
                 return response
             } catch (e: CancellationException) {
                 throw e
+            } catch (e: MalformedJsonException) {
+                // Gson la lanza cuando el servidor responde con una página HTML o texto en vez
+                // de JSON (servidor saturado o caído). Hereda de IOException, pero no es un
+                // problema de la conexión del usuario: se trata como error del servidor para no
+                // mostrar "Sin conexión a internet" cuando sí hay internet.
+                Log.w(TAG, "Fallo $endpoint: respuesta que no es JSON: ${e.message}")
+                lastError = JsonParseException(e.message, e)
             } catch (e: IOException) {
                 Log.w(TAG, "Fallo $endpoint: ${e.javaClass.simpleName}: ${e.message}")
                 lastError = e

@@ -4,6 +4,8 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -89,7 +91,7 @@ class BuildEcoBotContextUseCaseTest {
         // Mismo balance que antes sumaba records.points (15+30+30+125), para no cambiar
         // las aserciones existentes.
         every { getEcoPointsSummaryUseCase() } returns
-            flowOf(EcoPointsSummary(scanPoints = 200, reportPoints = 0, redeemedPoints = 0))
+                flowOf(EcoPointsSummary(scanPoints = 200, reportPoints = 0, redeemedPoints = 0))
     }
 
     @Test
@@ -182,6 +184,19 @@ class BuildEcoBotContextUseCaseTest {
         val context = useCase("¿Dónde hay un punto de acopio?", now)
 
         assertTrue(context.nearbyPoints.isEmpty())
+    }
+
+    @Test
+    fun `si el saldo de Firestore no llega a tiempo usa la suma de los escaneos`() = runTest {
+        givenSession()
+        coEvery { locationRepository.getCurrentLocation() } returns Result.success(lima)
+        // Sin conexión, el saldo de Firestore puede tardar en emitir: aquí nunca emite.
+        every { getEcoPointsSummaryUseCase() } returns flow<EcoPointsSummary> { awaitCancellation() }
+
+        val context = useCase("hola", now)
+
+        // 15 + 30 + 30 + 125 puntos de los registros guardados en Room.
+        assertEquals(200, context.totalPoints)
     }
 
     @Test
