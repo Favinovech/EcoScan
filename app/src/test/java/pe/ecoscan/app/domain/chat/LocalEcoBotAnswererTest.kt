@@ -119,6 +119,15 @@ class LocalEcoBotAnswererTest {
     }
 
     @Test
+    fun `la pregunta sugerida cuantos EcoPuntos llevo responde con los datos del usuario`() {
+        val context = EcoBotContext(totalPoints = 120, totalRecords = 3, kgLast30Days = 6.5)
+
+        val answer = answerer.answer("¿Cuántos EcoPuntos llevo?", context)
+
+        assertTrue(answer.contains("120 EcoPuntos"))
+    }
+
+    @Test
     fun `sin registros invita a escanear el primer residuo`() {
         val answer = answerer.answer("¿Cuánto he reciclado?", EcoBotContext())
 

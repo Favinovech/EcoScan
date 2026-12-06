@@ -72,7 +72,8 @@ class LocalEcoBotAnswerer @Inject constructor() {
     private companion object {
 
         val STATS_PHRASES = listOf(
-            "mis puntos", "cuantos puntos", "mis ecopuntos", "mi historial", "mis registros",
+            "mis puntos", "cuantos puntos", "mis ecopuntos", "cuantos ecopuntos", "puntos llevo",
+            "ecopuntos llevo", "puntos tengo", "ecopuntos tengo", "mi historial", "mis registros",
             "cuanto he reciclado", "cuanto reciclo", "mi progreso", "mi meta", "mi avance",
             "que me recomiendas", "recomendacion", "recomendaciones"
         )
