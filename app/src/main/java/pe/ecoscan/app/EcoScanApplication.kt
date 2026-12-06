@@ -58,6 +58,9 @@ class EcoScanApplication : Application(), Configuration.Provider {
         // La recolección solo se activa en release: en debug no queremos reportar los
         // crashes de desarrollo local.
         if (FirebaseApp.getApps(this).isNotEmpty()) {
+            // Debe instalarse antes que cualquier otro servicio de Firebase: Firebase AI Logic
+            // (EcoBot) exige App Check para llamar a Gemini.
+            AppCheckInstaller.install()
             FirebaseCrashlytics.getInstance().setCrashlyticsCollectionEnabled(!BuildConfig.DEBUG)
             // HU06: sincroniza el historial con Firestore al haber sesión e internet.
             syncCoordinator.get().start()
