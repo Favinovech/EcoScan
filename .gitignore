@@ -21,3 +21,10 @@ local.properties
 # Dispositivo/configuración local de la máquina, no del proyecto.
 .idea/deploymentTargetSelector.xml
 .idea/deviceManager.xml
+
+# HU15: la llave de firma y los paquetes release NUNCA se suben al repositorio.
+*.jks
+*.keystore
+keystore.properties
+/app/release/
+*.aab

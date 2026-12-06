@@ -29,14 +29,16 @@ val mapsApiKey: String = Properties().let { properties ->
 
 android {
     namespace = "pe.ecoscan.app"
-    compileSdk = 37 // <-- Cambia 35 por 37
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "pe.ecoscan.app"
-        minSdk = 26     // Soporte desde Android 8.0 hasta Android 14 (API 34)
-        targetSdk = 35  // Comportamiento de ejecución oficial para Android 15
+        minSdk = 26     // Android 8.0 o superior
+        targetSdk = 36  // HU15: Google Play exige Android 16 (API 36) para apps nuevas
+        // HU15: versionCode debe subir en 1 cada vez que se sube un .aab a Play Console
+        // (Play rechaza un número repetido). versionName es el que ve el usuario en la tienda.
         versionCode = 1
-        versionName = "1.0"
+        versionName = "1.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         manifestPlaceholders["MAPS_API_KEY"] = mapsApiKey
@@ -73,11 +75,6 @@ android {
         unitTests {
             isReturnDefaultValues = true
         }
-    }
-
-    // BORRAR ESTO DE AQUÍ:
-    androidResources {
-        noCompress += "tflite"
     }
 }
 
@@ -119,6 +116,8 @@ dependencies {
     implementation(libs.firebase.storage)
     implementation(libs.firebase.messaging)
     implementation(libs.firebase.ai)
+    implementation(libs.firebase.appcheck.playintegrity)
+    debugImplementation(libs.firebase.appcheck.debug)
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
     testImplementation(libs.junit)

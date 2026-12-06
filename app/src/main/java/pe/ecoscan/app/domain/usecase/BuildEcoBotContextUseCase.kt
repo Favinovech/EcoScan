@@ -58,7 +58,11 @@ class BuildEcoBotContextUseCase @Inject constructor(
 
         // Saldo real (escaneos + reportes confirmados - canjes): el mismo que ve el usuario
         // en el historial y en «Mis EcoPuntos», no solo la suma de los escaneos.
-        val balance = getEcoPointsSummaryUseCase().first().balance
+        // El saldo se lee de Firestore: sin conexión, el primer dato puede tardar hasta unos
+        // 10 segundos. Si no llega a tiempo se usa la suma de los escaneos guardados en Room,
+        // para que EcoBot (y su respuesta sin conexión) no se quede esperando.
+        val balance = withTimeoutOrNull(BALANCE_TIMEOUT_MS) { getEcoPointsSummaryUseCase().first().balance }
+            ?: records.sumOf { it.points }
 
         return EcoBotContext(
             userName = profile?.displayName?.takeIf { it.isNotBlank() },
@@ -79,6 +83,7 @@ class BuildEcoBotContextUseCase @Inject constructor(
     private companion object {
         const val RECENT_DAYS = 30L
         const val LOCATION_TIMEOUT_MS = 4_000L
+        const val BALANCE_TIMEOUT_MS = 3_000L
         const val NEARBY_RADIUS_METERS = 3_000
         const val MAX_NEARBY_POINTS = 3
         const val MAX_RECENT_RECORDS = 5

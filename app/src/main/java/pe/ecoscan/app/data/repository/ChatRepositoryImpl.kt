@@ -106,7 +106,10 @@ class ChatRepositoryImpl @Inject constructor(
     ): Pair<String, ReplySource> {
         val localReply = { localAnswerer.answer(question, context) to ReplySource.LOCAL }
 
-        if (!connectivityObserver.isOnline.first()) return localReply()
+        if (!connectivityObserver.isOnline.first()) {
+            Log.w(TAG, "Sin internet: no se consulta a la IA, se usa la base local.")
+            return localReply()
+        }
 
         return assistant.reply(question, history, context).fold(
             onSuccess = { reply -> reply to ReplySource.AI },

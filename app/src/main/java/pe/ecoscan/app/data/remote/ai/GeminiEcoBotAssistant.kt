@@ -17,7 +17,7 @@ import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
 
-// EcoBot con Gemini a través de Firebase AI Logic (Gemini Developer API). La clave de la API
+// EcoBot con Gemini a través de Firebase AI Logic (proveedor Vertex AI). La clave de la API
 // no está en la app: Firebase la guarda y hace de intermediario.
 @Singleton
 class GeminiEcoBotAssistant @Inject constructor(
